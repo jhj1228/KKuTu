@@ -4482,7 +4482,7 @@ function onMessage(data) {
 			$target = $data.usersR[data.user.id] = data.user;
 
 			if ($target.id == $data.id) loading();
-			else notice(getDisplayName($target) + L['hasJoined']);
+			else notice(escName($target) + L['hasJoined']);
 			updateUserList();
 			break;
 		case 'disconnRoom':
@@ -4490,7 +4490,7 @@ function onMessage(data) {
 
 			if ($target) {
 				delete $data.usersR[data.id];
-				notice(getDisplayName($target) + L['hasLeft']);
+				notice(escName($target) + L['hasLeft']);
 				updateUserList();
 			}
 			break;
@@ -4559,7 +4559,7 @@ function onMessage(data) {
 			$data._friends[data.id] = { server: (data.stat == "on") ? data.s : false };
 			if ($data._friends[data.id] && $data.friends[data.id])
 				notice(((data.stat == "on") ? ("&lt;<b>" + L['server_' + $data._friends[data.id].server] + "</b>&gt; ") : "")
-					+ L['friend'] + " " + $data.friends[data.id] + L['fstat_' + data.stat]);
+					+ L['friend'] + " " + escapeHtml(String($data.friends[data.id])) + L['fstat_' + data.stat]);
 			updateCommunity();
 			break;
 		case 'friendAdd':
@@ -4573,14 +4573,14 @@ function onMessage(data) {
 			} else {
 				$data._friendReqs = $data._friendReqs || {};
 				$data._friendReqs[data.from] = i;
-				notice(i + L['friendRequestArrived']);
+				notice(escapeHtml(i) + L['friendRequestArrived']);
 				updateFriendRequests();
 			}
 			break;
 		case 'friendAddRes':
 			$target = $data.users[data.target].profile;
 			i = ($target.title || $target.name) + "(#" + data.target.substr(0, 5) + ")";
-			notice(i + L['friendAddRes_' + (data.res ? 'ok' : 'no')]);
+			notice(escapeHtml(i) + L['friendAddRes_' + (data.res ? 'ok' : 'no')]);
 			if (data.res) {
 				$data.friends[data.target] = $target.title || $target.name;
 				$data._friends[data.target] = { server: $data.server };
@@ -4642,7 +4642,7 @@ function onMessage(data) {
 			if ($data.id != data.target && $data.id != $data.room.master) {
 				kickVoting(data.target);
 			}
-			notice(getDisplayName($data._kickTarget) + L['kickVoting']);
+			notice(escName($data._kickTarget) + L['kickVoting']);
 			break;
 		case 'kickDeny':
 			notice(getKickText($data._kickTarget.profile, data));
@@ -4669,7 +4669,7 @@ function onMessage(data) {
 			break;
 		case 'inviteNo':
 			$target = $data.users[data.target];
-			notice(getDisplayName($target) + L['inviteDenied']);
+			notice(escName($target) + L['inviteDenied']);
 			break;
 		case 'okg':
 			if ($data._playTime > data.time) {
@@ -4814,9 +4814,9 @@ function showTip() {
 function getKickText(profile, vote) {
 	var vv = L['agree'] + " " + vote.Y + ", " + L['disagree'] + " " + vote.N + L['kickCon'];
 	if (vote.Y >= vote.N) {
-		vv += (profile.title || profile.name) + L['kicked'];
+		vv += escapeHtml(String(profile.title || profile.name)) + L['kicked'];
 	} else {
-		vv += (profile.title || profile.name) + L['kickDenied'];
+		vv += escapeHtml(String(profile.title || profile.name)) + L['kickDenied'];
 	}
 	return vv;
 }
@@ -5230,7 +5230,7 @@ function checkRoom(modify) {
 	}
 	if ($data._master != $data.room.master) {
 		u = $data.users[$data.room.master];
-		notice(getDisplayName(u) + L['hasMaster']);
+		notice(escName(u) + L['hasMaster']);
 	}
 	$data._players = $data.room.players.toString();
 	$data._master = $data.room.master;
@@ -5464,8 +5464,8 @@ function normalGameUserBar(o) {
 		.append($m = $("<div>").addClass("moremi game-user-image"))
 		.append($("<div>").addClass("game-user-title")
 			.append(getLevelImage(o.data.score).addClass("game-user-level"))
-			.append($bar = addNameTag($("<div>").addClass("game-user-name ellipse").html(getDisplayName(o)), o))
-			.append($("<div>").addClass("expl").html(L['LEVEL'] + " " + getLevel(o.data.score) + "<br>" + getDisplayName(o)))
+			.append($bar = addNameTag($("<div>").addClass("game-user-name ellipse").text(getDisplayName(o)), o))
+			.append($("<div>").addClass("expl").html(L['LEVEL'] + " " + getLevel(o.data.score) + "<br>" + escName(o)))
 		)
 		.append($n = $("<div>").addClass("game-user-score"));
 	renderMoremi($m, o.equip);
@@ -5480,7 +5480,7 @@ function miniGameUserBar(o) {
 	var $R = $("<div>").attr('id', "game-user-" + o.id).addClass("game-user")
 		.append($("<div>").addClass("game-user-title")
 			.append(getLevelImage(o.data.score).addClass("game-user-level"))
-			.append($bar = addNameTag($("<div>").addClass("game-user-name ellipse").html(getDisplayName(o)), o))
+			.append($bar = addNameTag($("<div>").addClass("game-user-name ellipse").text(getDisplayName(o)), o))
 		)
 		.append($n = $("<div>").addClass("game-user-score"));
 	if (o.id == $data.id) $bar.addClass("game-user-my-name");
@@ -5986,7 +5986,7 @@ function updateCommunity() {
 		$stage.dialog.commFriends.append(
 			$("<div>").addClass("cf-item").attr('id', "cfi-" + i)
 				.append($("<div>").addClass("cfi-status cfi-stat-" + (o.server ? 'on' : 'off')))
-				.append($("<div>").addClass("cfi-name ellipse").html(p ? (p.title || p.name) : L['hidden']))
+				.append($("<div>").addClass("cfi-name ellipse").text(p ? (p.title || p.name) : L['hidden']))
 				.append($("<div>").addClass("cfi-memo ellipse").text(memo))
 				.append(
 					$("<div>").addClass("cfi-menu")
@@ -6258,7 +6258,7 @@ function requestInvite(id) {
 
 	if (id != "AI") {
 		nick = getDisplayName($data.users[id]);
-		showConfirm(nick + L['sureInvite'], function () {
+		showConfirm(escapeHtml(String(nick)) + L['sureInvite'], function () {
 			send('invite', { target: id });
 		});
 	} else {
@@ -7767,6 +7767,9 @@ function drawObtain(data) {
 	playSound('success');
 	$("#obtain-image").css('background-image', "url(" + iImage(data.key) + ")");
 	$("#obtain-name").html(iName(data.key));
+}
+function escName(user) {
+	return escapeHtml(String(getDisplayName(user) || ""));
 }
 function getDisplayName(user) {
 	return user.nickname || user.profile.title || user.profile.name;

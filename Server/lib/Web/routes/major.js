@@ -502,15 +502,23 @@ exports.run = function (Server, page) {
 		const exordial = req.body.exordial;
 
 		if (!req.session.profile) return res.send({ error: 400 });
+		if (exordial !== undefined && typeof exordial != 'string') return res.send({ error: 400 });
+		if (nickname !== undefined && nickname !== "" && typeof nickname != 'string') return res.send({ error: 400 });
 
+		if (nickname) {
+			var limit = GLOBAL.NICKNAME_LIMIT.REGEX;
+
+			nickname = nickname.trim().slice(0, 16);
+			if (!nickname) return res.send({ error: 475 });
+			if (new RegExp(limit[0], limit[1].replace("g", "")).test(nickname)) return res.send({ error: 474 });
+		}
 		if (exordial !== undefined) MainDB.users.update(['_id', req.session.profile.id]).set(['exordial', exordial.slice(0, 100)]).on();
 		if (!nickname) return res.send({ result: 200 });
-
-		if (nickname.length > 16) nickname = nickname.slice(0, 16);
 		isFixedByOther(nickname, req.session.profile.id, function (fixedError, taken) {
 			if (fixedError) return res.send({ error: 500 });
 			if (taken) return res.send({ error: 456 });
 			MainDB.users.findOne(['_id', req.session.profile.id]).on(function (requester) {
+				if (!requester) return res.send({ error: 400 });
 				if (requester.nickname === nickname) return res.send({ result: 200 });
 				const now = Number(new Date());
 				if (GLOBAL.NICKNAME_LIMIT.TERM > 0) {
