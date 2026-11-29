@@ -715,7 +715,8 @@ function processClientRequest($c, msg) {
 			break;
 		case 'talk':
 			if (!msg.value) return;
-			if (!msg.value.substr) return;
+			if (typeof msg.value != 'string') return;
+			if (msg.whisper && typeof msg.whisper != 'string') return;
 			if (!GUEST_PERMISSION.talk) if ($c.guest) {
 				$c.send('error', { code: 401 });
 				return;
@@ -785,6 +786,9 @@ function processClientRequest($c, msg) {
 			if (!msg.round) stable = false;
 			if (!msg.time) stable = false;
 			if (!msg.opts) stable = false;
+			if (typeof msg.title != 'string') stable = false;
+			if (msg.password === undefined || msg.password === null) msg.password = "";
+			if (typeof msg.password != 'string') stable = false;
 
 			msg.code = false;
 			msg.limit = Number(msg.limit);

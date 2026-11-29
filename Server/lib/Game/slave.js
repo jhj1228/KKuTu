@@ -277,7 +277,8 @@ KKuTu.onClientMessage = function ($c, msg) {
 			break;
 		case 'talk':
 			if (!msg.value) return;
-			if (!msg.value.substr) return;
+			if (typeof msg.value != 'string') return;
+			if (msg.whisper && typeof msg.whisper != 'string') return;
 			if (!GUEST_PERMISSION.talk) if ($c.guest) {
 				$c.send('error', { code: 401 });
 				return;
@@ -351,6 +352,9 @@ KKuTu.onClientMessage = function ($c, msg) {
 			if (!msg.round) stable = false;
 			if (!msg.time) stable = false;
 			if (!msg.opts) stable = false;
+			if (typeof msg.title != 'string') stable = false;
+			if (msg.password === undefined || msg.password === null) msg.password = "";
+			if (typeof msg.password != 'string') stable = false;
 			if (!msg.rule) {
 				msg.rule = "samsam";
 			}
@@ -490,7 +494,7 @@ KKuTu.onClientMessage = function ($c, msg) {
 			temp.export();
 			break;
 		case 'wp':
-			if (!msg.value) return;
+			if (!msg.value || typeof msg.value != 'string') return;
 			if (!GUEST_PERMISSION.wp) if ($c.guest) {
 				$c.send('error', { code: 401 });
 				return;

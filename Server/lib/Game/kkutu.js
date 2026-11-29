@@ -319,6 +319,8 @@ exports.Client = function (socket, profile, sid) {
 		if (!msg) return;
 
 		try { data = JSON.parse(msg); } catch (e) { data = { error: 400 }; }
+		if (!data || typeof data != 'object' || Array.isArray(data)) data = { error: 400 };
+		if (data.type !== undefined && typeof data.type != 'string') return;
 		var isPictureQuizEvent = data && data.type === 'pictureQuiz';
 		if (!isPictureQuizEvent) JLog.log(`채널 @${channel} 메시지 #${my.id}: ${msg}`);
 		if (Cluster.isWorker && !isPictureQuizEvent) process.send({ type: "tail-report", id: my.id, chan: channel, place: my.place, msg: data.error ? msg : data });
@@ -329,7 +331,11 @@ exports.Client = function (socket, profile, sid) {
 			return;
 		}
 
-		exports.onClientMessage(my, data);
+		try {
+			exports.onClientMessage(my, data);
+		} catch (err) {
+			JLog.warn(`채널 @${channel} 메시지 처리 실패 #${my.id}: ${err.toString()}`);
+		}
 	});
 	/* 망할 셧다운제
 	my.confirmAjae = function(input){
