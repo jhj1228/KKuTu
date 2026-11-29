@@ -89,15 +89,23 @@ $lib.Typing.turnEnd = function (id, data) {
 	var $uc = $("#game-user-" + id);
 
 	if (data.error) {
-		$data.chain++;
-		drawList();
-		playSound('fail');
+		if (!id || $data.id == id) {
+			$data.chain++;
+			drawList();
+			playSound('fail');
+		}
+		if (id && data.score) {
+			$sc.html(data.score).addClass("lost");
+			addScore(id, data.score);
+			drawObtainedScore($uc, $sc);
+			updateScore(id, getScore(id));
+		}
 	} else if (data.ok) {
 		if ($data.id == id) {
 			$data.chain++;
 			drawList();
 			playSound('mission');
-			pushHistory(data.value, "");
+			pushHistory(data.value, data.mean || "", data.theme, data.wc);
 		} else if ($data._spectate) {
 			playSound('mission');
 		}

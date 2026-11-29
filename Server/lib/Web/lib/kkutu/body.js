@@ -730,6 +730,12 @@ function welcome() {
 	}, 2000);
 
 	if ($data.admin) console.log("관리자 모드");
+	showTip();
+}
+function showTip() {
+	var tips = Array.isArray(L['tips']) ? L['tips'] : [];
+
+	if (tips.length) notice(tips[Math.floor(Math.random() * tips.length)], L['tipHead']);
 }
 function getKickText(profile, vote) {
 	var vv = L['agree'] + " " + vote.Y + ", " + L['disagree'] + " " + vote.N + L['kickCon'];

@@ -59,7 +59,7 @@ exports.getTitle = function () {
 				var lenRegex = my.opts.unlimited ? /^.{2,}$/ : /^.{2,5}$/;
 
 				my.getWordTable().find(['_id', lenRegex], ['hit', { $gte: 1 }]).limit(416).on(function ($res) {
-					pick($res.map(function (item) { return item._id; }));
+					pick($res, true);
 				});
 				break;
 		}
@@ -69,6 +69,11 @@ exports.getTitle = function () {
 		var len = list.length;
 		var arr;
 
+		my.game.prevMeans = my.game.means || {};
+		my.game.means = {};
+		if (asID) list.forEach(function (item) {
+			if (item && item._id) my.game.means[item._id] = { mean: item.mean || "", theme: item.theme || "", type: item.type || "" };
+		});
 		for (i = 0; i < my.round; i++) {
 			arr = [];
 			for (j = 0; j < LIST_LENGTH; j++) {
@@ -150,6 +155,8 @@ exports.submit = function (client, text) {
 	text = text.trim();
 
 	if (my.game.clist[client.game.index] == text) {
+		var info = (my.game.means && my.game.means[text]) || (my.game.prevMeans && my.game.prevMeans[text]) || {};
+
 		score = my.getScore(text);
 
 		client.game.semi += score;
@@ -159,12 +166,22 @@ exports.submit = function (client, text) {
 			target: client.id,
 			ok: true,
 			value: text,
+			mean: info.mean,
+			theme: info.theme,
+			wc: info.type,
 			score: score
 		}, true);
 	} else {
 		client.game.miss++;
+		score = -Math.min(client.game.score, my.getScore(my.game.clist[client.game.index] || ""));
+		client.game.score += score;
 
-		client.send('turnEnd', { error: true });
+		client.publish('turnEnd', {
+			cs: client.game.score,
+			target: client.id,
+			error: true,
+			score: score
+		}, true);
 	}
 
 	if (!my.game.clist[++client.game.index]) client.game.index = 0;
