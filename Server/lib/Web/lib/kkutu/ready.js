@@ -430,6 +430,27 @@ $(document).ready(function () {
 			$(e.currentTarget).parent().parent().hide();
 		}).hotkey(false, 27));
 	}
+	window.addEventListener('keydown', function (e) {
+		var key = e.keyCode;
+		var $ok, $no;
+
+		if (key != 13 && key != 27) return;
+		if (key == 13 && (e.isComposing || e.shiftKey)) return;
+		if ($stage.dialog.alert.is(":visible")) {
+			if (!$stage.dialog.alertCancel.is(":visible")) return;
+			if ($stage.dialog.alertOK.text() != L['OK'] || $stage.dialog.alertCancel.text() != L['NO']) return;
+			$ok = $stage.dialog.alertOK;
+			$no = $stage.dialog.alertCancel;
+		} else if ($stage.dialog.purchase.is(":visible")) {
+			$ok = $stage.dialog.purchaseOK;
+			$no = $stage.dialog.purchaseNO;
+		} else return;
+
+		e.preventDefault();
+		e.stopPropagation();
+		if (key == 13 && $ok.prop('disabled')) return;
+		(key == 13 ? $ok : $no).trigger('click');
+	}, true);
 	$stage.menu.help.on('click', function (e) {
 		$("#help-board").attr('src', "/help");
 		showDialog($stage.dialog.help);

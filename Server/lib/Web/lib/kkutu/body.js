@@ -20,7 +20,64 @@ var spamWarning = 0;
 var spamCount = 0;
 // var smile = 94, tag = 35;
 
+function resetAlertButtons() {
+	$stage.dialog.alertOK.text(L['OK']);
+	$stage.dialog.alertCancel.text(L['NO']);
+}
+function showHandChoice(callback) {
+	var restore = function () {
+		$stage.dialog.alert.off('hide.hand');
+		resetAlertButtons();
+	};
+
+	$stage.dialog.alertText.html(L['dressWhichHand']);
+	$stage.dialog.alertOK.text(L['leftHand']).off('click').on('click', function (e) {
+		$stage.dialog.alert.hide();
+		restore();
+		callback(true);
+	});
+	$stage.dialog.alertCancel.text(L['rightHand']).show().off('click').on('click', function (e) {
+		$stage.dialog.alert.hide();
+		restore();
+		callback(false);
+	});
+	$stage.dialog.alert.off('hide').on('hide.hand', restore);
+	showDialog($stage.dialog.alert);
+}
+function showPrompt(message, callback, opts) {
+	var done = false;
+	var $input = $("<input>").addClass("alert-prompt-input").attr({
+		type: (opts && opts.password) ? "password" : "text",
+		maxlength: (opts && opts.maxLength) || 100,
+		autocomplete: "off"
+	}).val((opts && opts.value) || "");
+	var finish = function (value) {
+		if (done) return;
+		done = true;
+		$stage.dialog.alert.off('hide.prompt').hide();
+		callback(value);
+	};
+
+	resetAlertButtons();
+	$stage.dialog.alertText.empty().append($("<div>").html(message), $input);
+	$input.on('keydown', function (e) {
+		if (e.keyCode == 13) { e.preventDefault(); finish($input.val()); }
+		else if (e.keyCode == 27) { e.preventDefault(); finish(null); }
+	});
+	$stage.dialog.alertOK.off('click').on('click', function (e) {
+		finish($input.val());
+	});
+	$stage.dialog.alertCancel.show().off('click').on('click', function (e) {
+		finish(null);
+	});
+	$stage.dialog.alert.off('hide').on('hide.prompt', function () {
+		if (!done) { done = true; callback(null); }
+	});
+	showDialog($stage.dialog.alert);
+	setTimeout(function () { $input.trigger('focus'); }, 0);
+}
 function showAlert(message) {
+	resetAlertButtons();
 	$stage.dialog.alertText.html(message);
 	$stage.dialog.alertCancel.hide().off('click');
 	$stage.dialog.alertOK.off('click').on('click', function (e) {
@@ -33,6 +90,7 @@ function showConfirm(message, onConfirm, onCancel) {
 	var isConfirmed = false;
 	var isCancelled = false;
 
+	resetAlertButtons();
 	$stage.dialog.alertText.html(message);
 
 	$stage.dialog.alertOK.off('click').on('click', function (e) {
@@ -1680,10 +1738,8 @@ function drawMyGoods(avGroup) {
 			toggleProfileBadge(id);
 		} else if (AVAIL_EQUIP.indexOf(item.group) != -1) {
 			if (item.group == "Mhand") {
-				showConfirm(L['dressWhichHand'], function () {
-					requestEquip(id, true); // OK = Left hand
-				}, function () {
-					requestEquip(id, false); // Cancel = Right hand
+				showHandChoice(function (isLeft) {
+					requestEquip(id, isLeft);
 				});
 			} else {
 				requestEquip(id, isLeft);
@@ -3479,15 +3535,17 @@ function stopAllSounds() {
 	for (i in $_sound) $_sound[i].stop();
 }
 function tryJoin(id) {
-	var pw;
-
 	if (!$data.rooms[id]) return;
 	if ($data.rooms[id].password) {
-		pw = prompt(L['putPassword']);
-		if (!pw) return;
+		showPrompt(L['putPassword'], function (pw) {
+			if (!pw) return;
+			$data._pw = pw;
+			send('enter', { id: id, password: pw });
+		}, { password: true, maxLength: 20 });
+		return;
 	}
-	$data._pw = pw;
-	send('enter', { id: id, password: pw });
+	$data._pw = undefined;
+	send('enter', { id: id, password: undefined });
 }
 function clearChat() {
 	$("#Chat").empty();

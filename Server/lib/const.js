@@ -92,8 +92,8 @@ exports.GROUPS = {
 	'back': ["Mback", "Mfront"]
 };
 exports.REPORT_REASONS = {
-	'chat': "불건전한 채팅 (욕설, 고인모독, 성희롱 등)",
-	'play': "비정상적인 플레이 (어뷰징, 버그 약용, 핵 및 매크로 등)",
+	'chat': "불건전한 채팅",
+	'play': "비정상적인 플레이",
 	'profile': "부적절한 닉네임 또는 소개글",
 	'ad': "홍보성 채팅",
 	'impersonate': "운영진 사칭",
