@@ -20,7 +20,10 @@
 -
 	const MENU = [
 		{ key: 'HOME', href: "/" },
-		//- { key: 'KKUTU', href: "https://kkutu.site", target: "_blank" }
+		{ key: 'GO', sub: [
+			{ key: 'KKUTU', href: "/serverlist", target: "_blank" },
+			{ key: 'wordsearch', href: "/wordsearch", target: "_blank" }
+		]}
 	];
 	const PUBLIC = locals.published;
 	
@@ -55,7 +58,7 @@ mixin Menu()
 				div.menu-btn(id='menu-item-'+MENU[i].key)!= L(MENU[i].key)
 					div.menu-sub-separator
 					- for(j in MENU[i].sub)
-						div.menu-sub-btn(onclick='location.href = "'+MENU[i].sub[j].href+'";')!= L(MENU[i].sub[j].key)
+						div.menu-sub-btn(onclick=(MENU[i].sub[j].target === '_blank' ? 'window.open("'+MENU[i].sub[j].href+'", "_blank");' : 'location.href = "'+MENU[i].sub[j].href+'";'))!= L(MENU[i].sub[j].key)
 		div#account
 			span#profile= SESSION.profile ? JSON.stringify(SESSION.profile) : '{}'
 			div#account-info
@@ -66,7 +69,8 @@ mixin MMenu()
 			+FA('bars')
 			+separator(10)
 			div.menu-sub-btn(onclick='location.href = "/";', style='margin: 7px 0px; height: 25px;')!= L('HOME')
-			div.menu-sub-btn(onclick='window.open("https://kkutu.site", "_blank");', style='margin: 7px 0px; height: 25px;')= L('KKUTU')
+			div.menu-sub-btn(onclick='window.open("/serverlist", "_blank");', style='margin: 7px 0px; height: 25px;')= L('KKUTU')
+			div.menu-sub-btn(onclick='window.open("/wordsearch", "_blank");', style='margin: 7px 0px; height: 25px;')= L('wordsearch')
 		div#account
 			span#profile= SESSION.profile ? JSON.stringify(SESSION.profile) : '{}'
 			div#account-info

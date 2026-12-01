@@ -1923,6 +1923,14 @@ function drawCharFactory() {
 	}
 	trayEmpty();
 }
+function getRankChangeCell(change) {
+	var $td = $("<td>").addClass("ranking-change");
+
+	if (change === null || change === undefined) return $td.addClass("ranking-new").text("NEW");
+	if (change > 0) return $td.addClass("ranking-up").append($("<i>").addClass("fa fa-long-arrow-up"), " " + change);
+	if (change < 0) return $td.addClass("ranking-down").append($("<i>").addClass("fa fa-long-arrow-down"), " " + (-change));
+	return $td.text("-");
+}
 function drawLeaderboard(data) {
 	var $board = $stage.dialog.lbTable.empty();
 	var fr = data.data[0] ? data.data[0].rank : 0;
@@ -1947,6 +1955,7 @@ function drawLeaderboard(data) {
 				requestProfile(item.id);
 			}))
 			.append($("<td>").html(commify(item.score)))
+			.append(getRankChangeCell(item.change))
 		);
 	});
 	$("#ranking-" + $data.id).addClass("ranking-me");

@@ -206,6 +206,10 @@ DB.ready = function () {
 		if (fixedError) JLog.error("고정닉 테이블 생성 실패: " + fixedError.toString());
 	}, true);
 
+	DB.users.direct("CREATE TABLE IF NOT EXISTS ranking_snapshot (snap_date date NOT NULL, user_id character varying(64) NOT NULL, rank integer NOT NULL, PRIMARY KEY (snap_date, user_id))", function (snapError) {
+		if (snapError) JLog.error("랭킹 스냅샷 테이블 생성 실패: " + snapError.toString());
+	}, true);
+
 	DB.users.direct("CREATE TABLE IF NOT EXISTS item_enhance (user_id character varying(64) NOT NULL, item_id character varying(64) NOT NULL, level integer NOT NULL DEFAULT 0, PRIMARY KEY (user_id, item_id))", function (enhanceError) {
 		if (enhanceError) JLog.error("아이템 강화 테이블 생성 실패: " + enhanceError.toString());
 	}, true);

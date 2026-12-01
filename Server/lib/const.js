@@ -341,7 +341,7 @@ exports.KO_INJEONG = [
 	"NEX", "IMS", "VOC", "RAG", "KTV", "ETP", "NAC", "NFX",
 	"KRA", "KOT", "THP", "JLN", "LVL", "LKT", "LOL", "MIN", "MAF", "JAN",
 	"MAP", "MOB", "KCP", "BGP", "BUS", "BLA", "NVL", "STA",
-	"URT", "ELW", "MOV", "OVW", "WOW", "WEB", "KPO", "CSG",
+	"URT", "ELW", "MOV", "OVW", "WOW", "WEB", "KPO", "KTR", "CSG",
 	"CKR", "CRO", "PJS", "HSS", "KMU", "KRP", "KAD", "HOS"
 ];
 exports.SPEEDQUIZ_TOPIC = [

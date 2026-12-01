@@ -323,6 +323,7 @@ block Middle
 		button#ExitBtn.for-master.for-normal.for-gaming(style='display: none; background-color: #FFADAD;')!= L('exitGame')
 		button#ReplayBtn.for-lobby(style='display: none; background-color: #D9FF82;')!= L('replayGame')
 		button#LeaderboardBtn.for-lobby(style='display: none; background-color: #FFADD3;')!= L('leaderboard')
+		button#EventBtn.for-lobby(style='display: none; background-color: #FFADD3;')!= L('bulletin')
 	+Dialog('SettingDiag', 300, 320, L('settingsText'))
 		div.dialog-bar
 			div(style='display: flex; align-items: center;')
@@ -406,13 +407,14 @@ block Middle
 			div#mailbox-detail-reward
 		div.dialog-bar.tail-button
 			button#mailbox-claim= L('mailboxClaim')
-	+Dialog('LeaderboardDiag', 300, 450, L('leaderboard'))
+	+Dialog('LeaderboardDiag', 340, 450, L('leaderboard'))
 		div.dialog-bar(style='height: 350px;'): table#ranking(style='text-align: center;')
 			thead(style='font-weight: bold; background-color: #DDDDDD;'): tr
 				td(width=30)= '순위'
 				td(width=55)= L('LEVEL')
 				td(width=115)= L('nickname')
 				td(width=100)= L('recordScore')
+				td(width=40)= L('rankChange')
 			tbody
 		div.dialog-bar: h4(style='width: 100%;')#lb-page
 		div.dialog-bar.tail-button

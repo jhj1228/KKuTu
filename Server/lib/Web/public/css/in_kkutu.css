@@ -1006,6 +1006,24 @@ iframe {
 	background-color: var(--surface-2);
 }
 
+#ranking .ranking-change {
+	font-weight: bold;
+	color: var(--text-3);
+}
+
+#ranking .ranking-up {
+	color: #E53935;
+}
+
+#ranking .ranking-down {
+	color: #1E63D6;
+}
+
+#ranking .ranking-new {
+	font-size: 11px;
+	color: #E58A00;
+}
+
 .ranking-me {
 	font-weight: 700;
 	background-color: var(--primary-soft);

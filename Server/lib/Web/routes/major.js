@@ -86,6 +86,34 @@ function getMailboxItems($user, claimed, today) {
 	return items;
 }
 
+var RANKED_SQL = "SELECT _id AS id, nickname, (kkutu->>'score')::numeric AS score, " +
+	"ROW_NUMBER() OVER (ORDER BY (kkutu->>'score')::numeric DESC, _id) - 1 AS rank " +
+	"FROM users " +
+	"WHERE kkutu IS NOT NULL AND kkutu->>'score' ~ '^[0-9]+(\\.[0-9]+)?$'";
+var TODAY_SQL = "(CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Seoul')::date";
+var rankingSnapDate = null;
+var rankingSnapWaiters = null;
+
+function ensureRankingSnapshot(callback) {
+	var today = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
+
+	if (rankingSnapDate === today) return callback();
+	if (rankingSnapWaiters) return rankingSnapWaiters.push(callback);
+	rankingSnapWaiters = [callback];
+	MainDB.users.direct("INSERT INTO ranking_snapshot (snap_date, user_id, rank) " +
+		"SELECT " + TODAY_SQL + ", id, rank FROM (" + RANKED_SQL + ") ranked " +
+		"WHERE NOT EXISTS (SELECT 1 FROM ranking_snapshot WHERE snap_date = " + TODAY_SQL + ") ON CONFLICT DO NOTHING", function (error) {
+		var list = rankingSnapWaiters;
+
+		if (error) JLog.error("랭킹 스냅샷 저장 오류: " + error.toString());
+		else {
+			rankingSnapDate = today;
+			MainDB.users.direct("DELETE FROM ranking_snapshot WHERE snap_date < " + TODAY_SQL + " - 7", function () { }, true);
+		}
+		rankingSnapWaiters = null;
+		list.forEach(function (cb) { cb(); });
+	}, true);
+}
 function getMailbox(uid, callback) {
 	var today = getToday();
 	var userQuery = "UPDATE users SET kkutu = CASE WHEN COALESCE(kkutu::jsonb->>'connectDate', '') <> " + PgEscape.literal(today) + " THEN jsonb_set(jsonb_set(COALESCE(kkutu::jsonb, '{}'::jsonb), '{connectDate}', to_jsonb(" + PgEscape.literal(today) + "::text), true), '{playTime}', '0'::jsonb, true)::json ELSE kkutu END WHERE _id = " + PgEscape.literal(uid) + " RETURNING kkutu";
@@ -301,17 +329,17 @@ exports.run = function (Server, page) {
 		where = id
 			? "ranked.rank >= " + targetRangeStart + " AND ranked.rank < " + targetRangeStart + " + " + limit
 			: "ranked.rank >= " + offset + " AND ranked.rank < " + (offset + limit);
-		query = "WITH ranked AS (" +
-			"SELECT _id AS id, nickname, (kkutu->>'score')::numeric AS score, " +
-			"ROW_NUMBER() OVER (ORDER BY (kkutu->>'score')::numeric DESC, _id) - 1 AS rank " +
-			"FROM users " +
-			"WHERE kkutu IS NOT NULL AND kkutu->>'score' ~ '^[0-9]+(\\.[0-9]+)?$'" +
-			") " +
-			"SELECT id, nickname, score, rank, EXISTS (SELECT 1 FROM nickname_fixed f WHERE f.user_id = ranked.id AND f.nickname = ranked.nickname) AS fixed FROM ranked " +
+		query = "WITH ranked AS (" + RANKED_SQL + ") " +
+			"SELECT id, nickname, score, rank, EXISTS (SELECT 1 FROM nickname_fixed f WHERE f.user_id = ranked.id AND f.nickname = ranked.nickname) AS fixed, " +
+			"(SELECT s.rank FROM ranking_snapshot s WHERE s.snap_date = " + TODAY_SQL + " AND s.user_id = ranked.id) AS prev_rank, " +
+			"EXISTS (SELECT 1 FROM ranking_snapshot s WHERE s.snap_date = " + TODAY_SQL + ") AS has_snap FROM ranked " +
 			"WHERE " + where + " " +
 			"ORDER BY rank LIMIT " + limit;
 
-		MainDB.users.direct(query, function (error, $result) {
+		ensureRankingSnapshot(function () {
+			MainDB.users.direct(query, onRanking, true);
+		});
+		function onRanking(error, $result) {
 			if (error) {
 				JLog.error("랭킹 조회 오류: " + error.toString());
 				return res.send({ error: 500 });
@@ -325,11 +353,12 @@ exports.run = function (Server, page) {
 						nickname: item.nickname,
 						fixed: item.fixed,
 						score: item.score,
-						rank: Number(item.rank)
+						rank: Number(item.rank),
+						change: !item.has_snap ? 0 : (item.prev_rank === null ? null : Number(item.prev_rank) - Number(item.rank))
 					};
 				})
 			});
-		}, true);
+		}
 	});
 	Server.get("/injeong/:word", function (req, res) {
 		if (!req.session.profile) return res.send({ error: 402 });

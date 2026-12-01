@@ -123,13 +123,14 @@ block Middle
 			div#blacklist-items
 		div.dialog-bar.tail-button
 			button#blacklist-clear= L('blacklistClear')
-	+Dialog('LeaderboardDiag', 300, 450, L('leaderboard'))
+	+Dialog('LeaderboardDiag', 340, 450, L('leaderboard'))
 		div.dialog-bar(style='height: 350px;'): table#ranking(style='text-align: center;')
 			thead(style='font-weight: bold; background-color: #DDDDDD;'): tr
 				td(width=30) #
 				td(width=55)= L('LEVEL')
 				td(width=115)= L('nickname')
 				td(width=100)= L('recordScore')
+				td(width=40)= L('rankChange')
 			tbody
 		div.dialog-bar: h4(style='width: 100%;')#lb-page
 		div.dialog-bar.tail-button
