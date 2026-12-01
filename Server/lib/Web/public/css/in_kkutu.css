@@ -3052,6 +3052,11 @@ label.profile-tag {
 	margin-bottom: 0;
 }
 
+.pqCustomWrap {
+	position: relative;
+	display: flex;
+}
+
 #pq-custom-pick {
 	float: none;
 	box-sizing: border-box;
@@ -3088,7 +3093,7 @@ label.profile-tag {
 
 #pq-custom-color {
 	position: absolute;
-	right: 0;
+	left: 0;
 	bottom: 0;
 	width: 0;
 	height: 0;
