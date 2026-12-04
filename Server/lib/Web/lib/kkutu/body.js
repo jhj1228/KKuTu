@@ -511,7 +511,7 @@ function onMessage(data) {
 			updateUI(data.myRoom);
 			if (data.modify && $data.room && data.myRoom) {
 				if ($data._rTitle != $data.room.title) animModified('.room-head-title');
-				if ($data._rMode != getOptions($data.room.mode, $data.room.opts, $data.room.pq, true)) animModified('.room-head-mode');
+				if ($data._rMode != getRoomModeKey($data.room)) animModified('.room-head-mode');
 				if ($data._rLimit != $data.room.limit) animModified('.room-head-limit');
 				if ($data._rRound != $data.room.round) animModified('.room-head-round');
 				if ($data._rTime != $data.room.time) animModified('.room-head-time');
@@ -1030,7 +1030,7 @@ function processRoom(data) {
 				$data._players = $data.room.players.toString();
 				$data._master = $data.room.master;
 				$data._rTitle = $data.room.title;
-				$data._rMode = getOptions($data.room.mode, $data.room.opts, $data.room.pq, true);
+				$data._rMode = getRoomModeKey($data.room);
 				$data._rLimit = $data.room.limit;
 				$data._rRound = $data.room.round;
 				$data._rTime = $data.room.time;
@@ -1170,7 +1170,10 @@ function updateUI(myRoom, refresh) {
 	$(".kkutu-menu ." + only).show();
 }
 function animModified(cls) {
-	$(cls).addClass("room-head-modified");
+	var $e = $(cls).removeClass("room-head-modified");
+
+	if ($e[0]) void $e[0].offsetWidth;
+	$e.addClass("room-head-modified");
 	addTimeout(function () { $(cls).removeClass("room-head-modified"); }, 3000);
 }
 function checkRoom(modify) {
@@ -3389,9 +3392,12 @@ function getOptions(mode, opts, pq, hash) {
 				break;
 		}
 	}
-	if (hash) R.push(opts.injpick.join('|'));
+	if (hash) R.push((opts.injpick || []).join('|'), (opts.speedquizpick || []).join('|'));
 
 	return hash ? R.toString() : R;
+}
+function getRoomModeKey(room) {
+	return getOptions(room.mode, room.opts, room.pq, true) + "/" + (room.rule || "") + "/" + (room.db || "");
 }
 function setRoomHead($obj, room) {
 	var opts = getOptions(room.mode, room.opts, room.pq);

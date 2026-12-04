@@ -345,7 +345,7 @@ exports.KO_INJEONG = [
 	"CKR", "CRO", "PJS", "HSS", "KMU", "KRP", "KAD", "HOS"
 ];
 exports.SPEEDQUIZ_TOPIC = [
-	"LANG"
+	"LANG", "WORD", "CASH"
 ];
 exports.EN_INJEONG = [
 	"LOL", "GTD"
