@@ -16,3 +16,383 @@
  * along with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+
+.AdminBox.Product {
+	width: 990px;
+	color: #18202C;
+	background-color: #FFFFFF;
+	box-shadow: 0 2px 1px #DFE4EB;
+}
+
+.AdminBox .product-title {
+	border-bottom-color: #DFE4EB;
+	color: #18202C;
+	font-weight: 700;
+	background-color: #F2F4F7;
+}
+
+.AdminBox input,
+.AdminBox select,
+.AdminBox textarea,
+.AdminBox button {
+	box-sizing: border-box;
+	border: 1px solid #C9D1DC;
+	color: #18202C;
+	background-color: #FFFFFF;
+	outline: none;
+	transition: border-color 140ms ease, box-shadow 140ms ease, background-color 140ms ease, filter 200ms ease;
+}
+
+.AdminBox input:focus,
+.AdminBox select:focus,
+.AdminBox textarea:focus {
+	border-color: #8A94A4;
+	box-shadow: 0 0 0 2px rgba(78, 90, 107, 0.2);
+}
+
+.AdminBox button {
+	padding: 0 10px;
+	color: #4E5A6B;
+	cursor: pointer;
+}
+
+.AdminBox button:hover {
+	color: #18202C;
+	background-color: #EDF1F6;
+}
+
+.AdminBox button.admin-primary {
+	border-color: transparent;
+	color: #FFFFFF;
+	font-weight: 700;
+	background-color: #7A8696;
+	background-image: linear-gradient(90deg, #8A95A4 0%, #7A8696 100%);
+}
+
+.AdminBox button.admin-primary:hover {
+	filter: brightness(0.94);
+}
+
+#admin-auth,
+.admin-control,
+.admin-actions {
+	display: flex;
+	align-items: center;
+	gap: 5px;
+}
+
+#admin-auth > *,
+.admin-control > *,
+.admin-actions > button {
+	height: 32px;
+}
+
+#admin-auth {
+	padding: 8px;
+	margin-bottom: 8px;
+	background-color: #F7F9FC;
+	border: 1px solid #DFE4EB;
+}
+
+.admin-label {
+	display: inline;
+	height: auto !important;
+	margin-right: 4px;
+	font-size: 13px;
+	font-weight: 700;
+	color: #4E5A6B;
+}
+
+#db-password,
+#admin-auth select {
+	width: 160px;
+}
+
+#admin-tabs {
+	display: flex;
+	gap: 2px;
+	border-bottom: 2px solid #DFE4EB;
+}
+
+.AdminBox button.admin-tab {
+	height: 34px;
+	padding: 0 18px;
+	margin-bottom: -2px;
+	border: none;
+	border-bottom: 2px solid transparent;
+	font-weight: 700;
+	color: #8A94A4;
+	background-color: transparent;
+}
+
+.AdminBox button.admin-tab:hover {
+	color: #18202C;
+	background-color: #F2F4F7;
+}
+
+.AdminBox button.admin-tab.selected {
+	color: #18202C;
+	border-bottom-color: #4E5A6B;
+}
+
+.admin-panel {
+	display: none;
+}
+
+.admin-section {
+	padding: 10px 0;
+}
+
+.admin-section + .admin-section {
+	border-top: 1px solid #DFE4EB;
+}
+
+.admin-section-title {
+	margin: 0 0 8px;
+	font-size: 14px;
+	color: #18202C;
+}
+
+.admin-control {
+	margin-bottom: 8px;
+}
+
+.admin-control input {
+	width: 200px;
+	padding: 0 8px;
+}
+
+.admin-actions {
+	justify-content: flex-end;
+	margin-top: 8px;
+}
+
+.admin-table-wrap {
+	max-height: 420px;
+	overflow: auto;
+	border: 1px solid #DFE4EB;
+	scrollbar-color: #C9D1DC transparent;
+}
+
+.admin-table {
+	min-width: 100%;
+	border-collapse: collapse;
+	font-size: 12px;
+}
+
+.admin-table thead td {
+	position: sticky;
+	top: 0;
+	z-index: 1;
+	padding: 6px 8px;
+	font-weight: 700;
+	white-space: nowrap;
+	color: #4E5A6B;
+	background-color: #F2F4F7;
+	border-bottom: 1px solid #DFE4EB;
+}
+
+.admin-table tbody td {
+	padding: 3px 4px;
+	white-space: nowrap;
+	border-bottom: 1px solid #EDF1F6;
+}
+
+.admin-table tbody tr:hover {
+	background-color: #F7F9FC;
+}
+
+.admin-table input {
+	height: 26px;
+	padding: 0 6px;
+	font-size: 12px;
+}
+
+.admin-table button {
+	height: 26px;
+	padding: 0 8px;
+}
+
+#wd-id {
+	margin-bottom: 4px;
+	font-weight: 700;
+}
+
+#wd-flag {
+	margin-bottom: 6px;
+	height: 28px;
+}
+
+#word-flag,
+#word-hit {
+	font-size: 12px;
+	color: #4E5A6B;
+}
+
+#db-list {
+	width: 100%;
+	padding: 8px;
+	font-family: Consolas, monospace;
+	font-size: 12px;
+	resize: vertical;
+}
+
+.AdminBox button.admin-danger {
+	border-color: #E8B4B4;
+	color: #D64545;
+}
+
+.AdminBox button.admin-danger:hover {
+	color: #FFFFFF;
+	background-color: #D64545;
+}
+
+#bulk-mode {
+	width: 110px;
+}
+
+#bulk-info {
+	display: inline;
+	height: auto !important;
+	margin-left: 6px;
+	font-size: 12px;
+	color: #4E5A6B;
+}
+
+#bulk-list {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+	align-content: start;
+	gap: 2px 8px;
+	box-sizing: border-box;
+	padding: 6px;
+	min-height: 60px;
+	max-height: 320px;
+	overflow-y: auto;
+	font-size: 12px;
+	color: #8A94A4;
+	border: 1px solid #DFE4EB;
+	scrollbar-color: #C9D1DC transparent;
+}
+
+.bulk-item {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	padding: 2px 4px;
+	overflow: hidden;
+	color: #18202C;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	cursor: pointer;
+	user-select: none;
+}
+
+.bulk-item span {
+	display: inline;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.bulk-item:hover {
+	background-color: #F7F9FC;
+}
+
+.bulk-item:has(input:checked) {
+	background-color: #FBEAEA;
+}
+
+.AdminBox .bulk-item input {
+	margin: 0;
+	box-shadow: none;
+}
+
+.AdminBox button:disabled {
+	opacity: 0.5;
+	cursor: default;
+	pointer-events: none;
+}
+
+/* 단어 삭제 | 단어 추가 반반 배치 */
+.admin-split {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	border-top: 1px solid #DFE4EB;
+}
+
+.admin-split > .admin-section {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	border-top: none;
+}
+
+.admin-split > .admin-section:first-child {
+	padding-right: 12px;
+}
+
+.admin-split > .admin-section + .admin-section {
+	padding-left: 12px;
+	border-left: 1px solid #DFE4EB;
+}
+
+.admin-split .admin-control > input {
+	flex: 1;
+	min-width: 0;
+}
+
+.admin-split #bulk-list,
+.admin-split #db-list {
+	flex: 1;
+	height: 360px;
+	min-height: 360px;
+	max-height: none;
+}
+
+.admin-split #bulk-info {
+	margin: 0 auto 0 0;
+}
+
+.admin-split #bulk-list {
+	grid-template-columns: 1fr;
+	gap: 0;
+}
+
+/* 목록이 내용만큼 늘어나지 않고 안에서 스크롤되도록 높이 고정 */
+.admin-split #bulk-list,
+.admin-split #db-list {
+	flex: none;
+	height: 360px;
+	min-height: 0;
+	max-height: 360px;
+}
+
+.admin-split #bulk-list {
+	overflow-y: scroll;
+}
+
+#bulk-list::-webkit-scrollbar {
+	width: 10px;
+}
+
+#bulk-list::-webkit-scrollbar-thumb {
+	background-color: #C9D1DC;
+}
+
+#bulk-list::-webkit-scrollbar-thumb:hover {
+	background-color: #A9B3C1;
+}
+
+.admin-split #db-list {
+	max-height: none;
+}
+
+.admin-split #bulk-list {
+	display: block;
+}
+
+.admin-split .bulk-item {
+	box-sizing: border-box;
+	height: 24px;
+	line-height: 20px;
+}

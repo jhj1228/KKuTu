@@ -285,7 +285,12 @@ function GameClient(id, url) {
 		}
 	});
 }
-for (var i of Object.values(ROUTES)) i.run(Server, WebInit.page);
+function broadcastGameServers(type, data) {
+	gameServers.forEach(function (v) {
+		if (v.socket && v.socket.readyState == 1) v.send(type, Object.assign({}, data));
+	});
+}
+for (var i of Object.values(ROUTES)) i.run(Server, WebInit.page, { broadcastGameServers: broadcastGameServers });
 Server.get("/", function (req, res) {
 	var server = req.query.server;
 

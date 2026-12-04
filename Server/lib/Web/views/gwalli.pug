@@ -23,97 +23,139 @@ block JS
 	script(type="text/javascript", src="/js/in_admin.min.js")
 	
 block Middle
-	fieldset
-		legend 자격
-		input#db-password(type='password', placeholder='암호')
-		select#db-lang
-			option(value="ko", selected)= '한국어'
-		select#db-db
-			option(value="g")= '기초 사전'
-			option(value="p", selected)= '표준 사전'
-			option(value="u")= '복합 사전'
-	fieldset
-		legend 상점 DB 다루기
-		div
-			input#shop-word(placeholder='품목 (~ALL)')
-			button#shop-go 조회
-			button#shop-hide 숨기기
-			div
-				table
-					thead: tr
-						td #
-						td cost
-						td hit
-						td term
-						td group
-						td updatedAt
-						td options
-						td name_ko_KR
-						td desc_ko_KR
-						td name_en_US
-						td desc_en_US
-					tbody#shop-data
-			button#shop-add 추가
-			button#shop-apply 적용
-	fieldset
-		legend 유저 DB 다루기
-		div
-			input#user-id(placeholder='ID')
-			input#user-nick(placeholder='닉네임')
-			button#user-go 조회
-			div
-				table
-					thead: tr
-						td #
-						td money
-						td kkutu
-						td box
-						td equip
-						td nickname
-						td nickChanged
-						td exordial
-						td server
-						td lastLogin
-						td black
-						td blockedUntil
-						td friends
-					tbody#user-data
-			button#user-apply 적용
-	fieldset
-		legend 유저 감시하기
-		div
-			input#gamsi-id(placeholder='ID (,로 구분)')
-			button#gamsi-go 감시
-			div
-				table
-					thead: tr
-						td #
-						td 닉네임
-						td 서버
-					tbody#gamsi-data
-	fieldset
-		legend 끄투 DB 다루기
-		div
-			input#db-word(placeholder='단어')
-			button#db-go 조회
-			div#word-data
-				div#wd-id
-				input#wd-flag
-				table
-					thead: tr
-						td #
-						td type
-						td theme
-						td mean
-						td 행동
-					tbody#wd-data
-			div#word-flag
-			div#word-hit
-			button#word-add 추가
-			button#db-apply 적용
-	fieldset
-		legend 끄투 DB에 단어 추가하기
-		div
-			input#db-theme(placeholder='주제 (~부터 적으면 검색)')
-			textarea#db-list(rows=20, cols=100)
-			button#db-ok 확인
+	+separator(5)
+	div.AdminBox.Product
+		h5.product-title
+			+FA('cogs')
+			label 관리자 페이지
+		div.product-body
+			div#admin-auth
+				span.admin-label 자격
+				input#db-password(type='password', placeholder='암호')
+				select#db-lang
+					option(value="ko", selected)= '한국어'
+				select#db-db
+					option(value="g")= '기초 사전'
+					option(value="p", selected)= '표준 사전'
+					option(value="u")= '복합 사전'
+			div#admin-tabs
+				button.admin-tab(data-tab='user')
+					+FA('user')
+					|  유저
+				button.admin-tab(data-tab='shop')
+					+FA('shopping-cart')
+					|  상점
+				button.admin-tab(data-tab='word')
+					+FA('book')
+					|  끄투 DB
+			div.admin-panel(data-panel='user')
+				section.admin-section
+					h4.admin-section-title 유저 DB 다루기
+					div.admin-control
+						input#user-id(placeholder='ID')
+						input#user-nick(placeholder='닉네임')
+						button#user-go.admin-primary 조회
+					div.admin-table-wrap
+						table.admin-table
+							thead: tr
+								td ID
+								td(title='money') 보유 핑
+								td(title='kkutu') 게임 기록
+								td(title='box') 보관함(아이템)
+								td(title='equip') 장착 아이템
+								td(title='nickname') 닉네임
+								td(title='nickChanged') 닉네임 변경일
+								td(title='exordial') 자기소개
+								td(title='server') 접속 서버
+								td(title='lastLogin') 마지막 접속
+								td(title='black') 이용 제한 사유
+								td(title='blockedUntil') 제한 해제일
+								td(title='friends') 친구 목록
+							tbody#user-data
+					div.admin-actions
+						button#user-apply.admin-primary 적용
+				section.admin-section
+					h4.admin-section-title 유저 감시하기
+					div.admin-control
+						input#gamsi-id(placeholder='ID (,로 구분)')
+						button#gamsi-go.admin-primary 감시
+					div.admin-table-wrap
+						table.admin-table
+							thead: tr
+								td ID
+								td 닉네임
+								td 서버
+							tbody#gamsi-data
+			div.admin-panel(data-panel='shop')
+				section.admin-section
+					h4.admin-section-title 상점 DB 다루기
+					div.admin-control
+						input#shop-word(placeholder='품목 (~ALL)')
+						button#shop-go.admin-primary 조회
+						button#shop-hide 숨기기
+					div.admin-table-wrap
+						table.admin-table
+							thead: tr
+								td 품목 ID
+								td(title='cost') 가격
+								td(title='hit') 판매 수
+								td(title='term') 사용 기간(초)
+								td(title='group') 분류
+								td(title='updatedAt') 수정일
+								td(title='options') 능력치 옵션
+								td(title='name_ko_KR') 이름(한국어)
+								td(title='desc_ko_KR') 설명(한국어)
+								td(title='name_en_US') 이름(영어)
+								td(title='desc_en_US') 설명(영어)
+								td 삭제
+							tbody#shop-data
+					div.admin-actions
+						button#shop-add 추가
+						button#shop-apply.admin-primary 적용
+			div.admin-panel(data-panel='word')
+				section.admin-section
+					h4.admin-section-title 끄투 DB 다루기
+					div.admin-control
+						input#db-word(placeholder='단어')
+						button#db-go.admin-primary 조회
+					div#word-data
+						div#wd-id
+						input#wd-flag
+						div.admin-table-wrap
+							table.admin-table
+								thead: tr
+									td 순번
+									td(title='type') 품사
+									td(title='theme') 주제
+									td(title='mean') 뜻
+									td 편집
+								tbody#wd-data
+					div#word-flag
+					div#word-hit
+					div.admin-actions
+						button#word-add 추가
+						button#db-apply.admin-primary 적용
+				div.admin-split
+					section.admin-section
+						h4.admin-section-title 단어 삭제
+						div.admin-control
+							select#bulk-mode
+								option(value='theme', selected) 주제 코드
+								option(value='start') 시작 글자
+								option(value='word') 단어 포함
+							input#bulk-q(placeholder='검색어')
+							button#bulk-search.admin-primary 검색
+						div#bulk-list
+						div.admin-actions
+							span#bulk-info
+							button#bulk-all 전체 선택
+							button#bulk-none 선택 해제
+							button#bulk-delete.admin-danger 선택 삭제
+					section.admin-section
+						h4.admin-section-title 단어 추가
+						div.admin-control
+							input#db-theme(placeholder='주제 (~부터 적으면 검색)')
+						textarea#db-list(placeholder='추가할 단어 (줄바꿈이나 쉼표로 구분)')
+						div.admin-actions
+							button#db-ok.admin-primary 확인
+	+separator(10)

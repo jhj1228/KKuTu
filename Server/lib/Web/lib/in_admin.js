@@ -21,6 +21,102 @@
 	var $temp = {};
 
 	$(document).ready(function () {
+		function showAdminTab(tab) {
+			if (!$(".admin-tab[data-tab='" + tab + "']").length) tab = "user";
+			$(".admin-tab").removeClass("selected").filter("[data-tab='" + tab + "']").addClass("selected");
+			$(".admin-panel").hide().filter("[data-panel='" + tab + "']").show();
+			try { localStorage.setItem("gwalliTab", tab); } catch (e) { }
+		}
+		$(".admin-tab").on('click', function () {
+			showAdminTab($(this).attr('data-tab'));
+		});
+		try { showAdminTab(localStorage.getItem("gwalliTab") || "user"); } catch (e) { showAdminTab("user"); }
+
+		var bulkLast = -1;
+		var bulkSearch = null;
+		function updateBulkInfo(more) {
+			var total = $("#bulk-list input").length;
+			var checked = $("#bulk-list input:checked").length;
+
+			if (more !== undefined) $("#bulk-info").data('more', more);
+			$("#bulk-info").text(total ? (total + "개 검색" + ($("#bulk-info").data('more') ? " (최대치까지만 표시)" : "") + " · " + checked + "개 선택") : "");
+			$("#bulk-delete").attr('disabled', !checked);
+		}
+		function searchBulk() {
+			var q = $("#bulk-q").val().trim();
+
+			var search = { mode: $("#bulk-mode").val(), q: q, lang: $("#db-lang").val(), db: $("#db-db").val(), dbName: $("#db-db option:selected").text() };
+
+			if (!q) return;
+			bulkSearch = null;
+			$("#bulk-list").empty().text("검색 중...");
+			$.get("/gwalli/kkutusearch", { mode: search.mode, q: search.q, lang: search.lang, db: search.db }, function (res) {
+				var $list = $("#bulk-list").empty();
+
+				bulkSearch = search;
+				bulkLast = -1;
+				if (!res.list.length) $list.text("검색 결과가 없습니다.");
+				res.list.forEach(function (word) {
+					$list.append($("<label>").addClass("bulk-item")
+						.append($("<input>").attr('type', "checkbox").val(word))
+						.append($("<span>").text(word))
+					);
+				});
+				updateBulkInfo(res.more);
+			}).fail(function () {
+				$("#bulk-list").text("검색에 실패했습니다.");
+				updateBulkInfo(false);
+			});
+		}
+		$("#bulk-search").on('click', searchBulk);
+		$("#bulk-q").on('keydown', function (e) {
+			if (e.keyCode == 13) searchBulk();
+		});
+		$("#bulk-list").on('click', "input", function (e) {
+			var $all = $("#bulk-list input");
+			var idx = $all.index(this);
+
+			if (e.shiftKey && bulkLast > -1) {
+				$all.slice(Math.min(bulkLast, idx), Math.max(bulkLast, idx) + 1).prop('checked', this.checked);
+			}
+			bulkLast = idx;
+			updateBulkInfo();
+		});
+		$("#bulk-all").on('click', function () {
+			$("#bulk-list input").prop('checked', true);
+			updateBulkInfo();
+		});
+		$("#bulk-none").on('click', function () {
+			$("#bulk-list input").prop('checked', false);
+			updateBulkInfo();
+		});
+		$("#bulk-delete").on('click', function () {
+			var list = $("#bulk-list input:checked").map(function () { return this.value; }).get();
+			var preview = list.slice(0, 10).join(", ") + (list.length > 10 ? " 외 " + (list.length - 10) + "개" : "");
+
+			var s = bulkSearch;
+			var theme = s && s.mode == 'theme' ? s.q : "";
+
+			if (!list.length || !s) return;
+			if (!confirm(theme
+				? "[" + s.dbName + "] 단어 " + list.length + "개에서 주제 '" + theme + "'의 뜻을 삭제할까요?\n" + preview + "\n\n다른 주제의 뜻은 남고, 이 주제의 뜻만 있던 단어는 통째로 삭제됩니다.\n되돌릴 수 없습니다."
+				: "[" + s.dbName + "] 단어 " + list.length + "개를 통째로 삭제할까요?\n" + preview + "\n\n모든 주제와 뜻이 함께 삭제되며 되돌릴 수 없습니다.")) return;
+			$("#bulk-delete").attr('disabled', true);
+			$.post("/gwalli/kkutudb-delete", { pw: $("#db-password").val(), lang: s.lang, db: s.db, theme: theme, list: JSON.stringify(list) }, function (res) {
+				var failed = res.failed || [];
+				var msg = "단어 삭제 " + res.deleted + "개" + (theme ? " · 주제 뜻만 제거 " + res.trimmed + "개" : "");
+
+				$("#bulk-list input:checked").filter(function () { return failed.indexOf(this.value) == -1; }).closest("label").remove();
+				updateBulkInfo();
+				if (failed.length) msg += "\n\n뜻·품사·주제 개수가 맞지 않아 건너뛴 단어 " + failed.length + "개:\n" + failed.slice(0, 20).join(", ") + (failed.length > 20 ? " 외" : "");
+				alert(msg);
+			}).fail(function (xhr) {
+				updateBulkInfo();
+				alert("삭제 실패 (" + xhr.status + ")" + (xhr.status == 400 ? ": 암호를 확인해 주세요." : ""));
+			});
+		});
+		updateBulkInfo();
+
 		// 끄투 DB에 단어 추가하기
 		$("#db-ok").on('click', function (e) {
 			var forView = $("#db-theme").val().charAt() == "~";
@@ -104,7 +200,8 @@
 						.append($("<td>").append(putter("si-" + item._id + "-name_ko_KR", 'l')))
 						.append($("<td>").append(putter("si-" + item._id + "-desc_ko_KR", 'l')))
 						.append($("<td>").append(putter("si-" + item._id + "-name_en_US", 'l')))
-						.append($("<td>").append(putter("si-" + item._id + "-desc_en_US", 'l')));
+						.append($("<td>").append(putter("si-" + item._id + "-desc_en_US", 'l')))
+						.append($("<td>").append(shopDeleteButton(item._id, false)));
 				});
 				res.desc.forEach(function (item) {
 					var id = item._id.replace("$", "\\$");
@@ -136,6 +233,7 @@
 				.append($("<td>").append(putter("si-" + nid + "-desc_ko_KR", 'l')))
 				.append($("<td>").append(putter("si-" + nid + "-name_en_US", 'l')))
 				.append($("<td>").append(putter("si-" + nid + "-desc_en_US", 'l')))
+				.append($("<td>").append(shopDeleteButton(nid, true)))
 			);
 		});
 		$("#shop-apply").on('click', function (e) {
@@ -404,6 +502,20 @@
 			});
 		});
 	});
+	function shopDeleteButton(id, isNew) {
+		return $("<button>").addClass("admin-danger").text("삭제").on('click', function (e) {
+			var $row = $(e.currentTarget).closest("tr");
+
+			if (isNew) return $row.remove();
+			if (!confirm("'" + id + "' 아이템을 삭제할까요?\n상점과 모든 유저의 보관함·장착·강화 기록·배지에서 함께 지워지며 되돌릴 수 없습니다.")) return;
+			$.post("/gwalli/shop/delete", { id: id, pw: $("#db-password").val() }, function (res) {
+				$row.remove();
+				alert("'" + id + "' 삭제 완료 (보관함에서 지운 유저: " + ((res && res.affected) || 0) + "명)");
+			}).fail(function (xhr) {
+				alert("삭제 실패 (" + xhr.status + ")" + (xhr.status == 400 ? ": 암호를 확인해 주세요." : ""));
+			});
+		});
+	}
 	function putter(id, w, value) {
 		return $("<input>").attr('id', id).css('width', WIDTH[w]).val(value);
 	}

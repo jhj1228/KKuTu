@@ -206,6 +206,17 @@ function snapshotSync(data, money) {
 function numSql(expr) {
 	return "COALESCE((" + expr + ")::numeric, 0)";
 }
+exports.removeShopItem = function (id) {
+	var i, o, part;
+
+	if (SHOP) delete SHOP[id];
+	for (i in DIC) {
+		o = DIC[i];
+		if (!o || o.robot) continue;
+		if (o.box && o.box.hasOwnProperty(id)) delete o.box[id];
+		if (o.equip) for (part in o.equip) if (o.equip[part] == id) delete o.equip[part];
+	}
+};
 exports.WebServer = function (socket) {
 	var my = this;
 
@@ -227,6 +238,16 @@ exports.WebServer = function (socket) {
 				break;
 			case 'narrate-friend':
 				exports.narrate(msg.list, 'friend', { id: msg.id, s: msg.s, stat: msg.stat });
+				break;
+			case 'shop-remove':
+				if (typeof msg.id != 'string' || !msg.id) break;
+				DB.kkutu_shop.findOne(['_id', msg.id]).on(function ($item) {
+					var i;
+
+					if ($item) return;
+					exports.removeShopItem(msg.id);
+					if (CHAN) for (i in CHAN) CHAN[i].send({ type: "shop-remove", id: msg.id });
+				});
 				break;
 			default:
 		}

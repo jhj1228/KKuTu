@@ -161,6 +161,9 @@ process.on('message', function (msg) {
 				}
 			});
 			break;
+		case "shop-remove":
+			if (typeof msg.id == 'string' && msg.id) KKuTu.removeShopItem(msg.id);
+			break;
 		case "room-title":
 			var room = ROOM[msg.id];
 			if (!room) break;

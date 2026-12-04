@@ -20,12 +20,14 @@ var File = require("fs");
 var MainDB = require("../db");
 var GLOBAL = require("../../sub/global.json");
 var JLog = require("../../sub/jjlog");
+var PgEscape = require("pg-escape");
+var BULK_LIMIT = 2000;
 var Lizard = require("../../sub/lizard.js");
 var Language = {
 	'ko_KR': require("../lang/ko_KR.json"),
 };
 
-exports.run = function (Server, page) {
+exports.run = function (Server, page, ctx) {
 
 	Server.get("/gwalli", function (req, res) {
 		if (!checkAdmin(req, res)) return;
@@ -164,6 +166,85 @@ exports.run = function (Server, page) {
 		});
 		res.sendStatus(200);
 	});
+	Server.get("/gwalli/kkutusearch", function (req, res) {
+		if (!checkAdmin(req, res)) return;
+
+		var TABLE = getKKuTuTable(req.query.lang, req.query.db);
+		var q = String(req.query.q || "").trim();
+		var esc = q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+		var cond;
+
+		if (!TABLE || !TABLE.find || !q) return res.sendStatus(400);
+		switch (req.query.mode) {
+			case 'theme': cond = ['theme', new RegExp("(^|,)\\s*" + esc + "\\s*(,|$)")]; break;
+			case 'start': cond = ['_id', new RegExp("^" + esc)]; break;
+			case 'word': cond = ['_id', new RegExp(esc)]; break;
+			default: return res.sendStatus(400);
+		}
+		TABLE.find(cond).limit(['_id', true]).limit(BULK_LIMIT + 1).on(function ($docs) {
+			var list = ($docs || []).map(function (v) { return v._id; }).sort();
+
+			res.send({ list: list.slice(0, BULK_LIMIT), more: list.length > BULK_LIMIT });
+		});
+	});
+	Server.post("/gwalli/kkutudb-delete", function (req, res) {
+		if (!checkAdmin(req, res)) return;
+		if (req.body.pw != GLOBAL.PASS) return res.sendStatus(400);
+
+		var TABLE = getKKuTuTable(req.body.lang, req.body.db);
+		var list;
+
+		try { list = JSON.parse(req.body.list); } catch (e) { return res.sendStatus(400); }
+		if (!TABLE || !TABLE.remove || !Array.isArray(list)) return res.sendStatus(400);
+		list = list.filter(function (v) { return typeof v == 'string' && v.length; });
+		if (!list.length || list.length > BULK_LIMIT) return res.sendStatus(400);
+
+		var theme = typeof req.body.theme == 'string' ? req.body.theme.trim() : "";
+
+		if (!theme) return TABLE.find(['_id', { $in: list }]).limit(['_id', true]).on(function ($docs) {
+			var found = ($docs || []).map(function (v) { return v._id; });
+
+			if (!found.length) return res.send({ result: 200, deleted: 0, trimmed: 0, failed: [] });
+			TABLE.remove(['_id', { $in: found }]).on(function () {
+				noticeAdmin(req, "단어 일괄 삭제", req.body.lang + "/" + req.body.db, found.length + "개", found.slice(0, 20).join(",") + (found.length > 20 ? "..." : ""));
+				res.send({ result: 200, deleted: found.length, trimmed: 0, failed: [] });
+			});
+		});
+
+		TABLE.find(['_id', { $in: list }]).limit(['_id', true], ['mean', true], ['type', true], ['theme', true]).on(function ($docs) {
+			var dels = [], ups = [], failed = [];
+			var tbl = PgEscape.ident(TABLE.source);
+			var sql = [];
+
+			($docs || []).forEach(function (row) {
+				var change;
+
+				try { change = removeThemeFromWord(row, theme); } catch (e) {
+					failed.push(row._id);
+					return;
+				}
+				if (!change) return;
+				if (change.deleteWord) dels.push(row._id);
+				else ups.push({ id: row._id, mean: change.mean, type: change.type, theme: change.theme });
+			});
+			if (!dels.length && !ups.length) return res.send({ result: 200, deleted: 0, trimmed: 0, failed: failed });
+
+			if (dels.length) sql.push("DELETE FROM " + tbl + " WHERE _id IN (" + dels.map(function (v) { return PgEscape.literal(v); }).join(",") + ")");
+			if (ups.length) sql.push("UPDATE " + tbl + " AS t SET mean = v.mean, type = v.type, theme = v.theme FROM (VALUES " +
+				ups.map(function (u) {
+					return "(" + [u.id, u.mean, u.type, u.theme].map(function (v) { return PgEscape.literal(v); }).join(",") + ")";
+				}).join(",") + ") AS v(id, mean, type, theme) WHERE t._id = v.id");
+
+			TABLE.direct(sql.join("; "), function (err) {
+				if (err) {
+					JLog.error("주제 뜻 삭제 오류: " + err.toString());
+					return res.status(500).send({ error: 500 });
+				}
+				noticeAdmin(req, "주제 뜻 삭제", req.body.lang + "/" + req.body.db, "주제 " + theme, "단어 삭제 " + dels.length + "개", "뜻만 제거 " + ups.length + "개", "실패 " + failed.length + "개");
+				res.send({ result: 200, deleted: dels.length, trimmed: ups.length, failed: failed });
+			}, true);
+		});
+	});
 	Server.post("/gwalli/kkutudb", onKKuTuDB);
 	function onKKuTuDB(req, res) {
 		if (!checkAdmin(req, res)) return;
@@ -265,9 +346,78 @@ exports.run = function (Server, page) {
 		res.sendStatus(200);
 	});
 
-	// 스피드퀴즈 질문 추가
+	Server.post("/gwalli/shop/delete", function (req, res) {
+		if (!checkAdmin(req, res)) return;
+		if (req.body.pw != GLOBAL.PASS) return res.sendStatus(400);
 
+		var id = req.body.id;
+
+		if (typeof id != 'string' || !id) return res.sendStatus(400);
+		var lit = PgEscape.literal(id);
+		var steps = [
+			"UPDATE users SET box = (box::jsonb - " + lit + ")::json WHERE box IS NOT NULL AND box::jsonb ? " + lit,
+			"UPDATE users SET equip = (SELECT COALESCE(jsonb_object_agg(e.key, e.value), '{}'::jsonb) FROM jsonb_each(equip::jsonb) e WHERE e.value <> to_jsonb(" + lit + "::text))::json " +
+				"WHERE equip IS NOT NULL AND EXISTS (SELECT 1 FROM jsonb_each(equip::jsonb) e WHERE e.value = to_jsonb(" + lit + "::text))",
+			"DELETE FROM item_enhance WHERE item_id = " + lit,
+			"UPDATE profile_badge SET badges = (SELECT jsonb_agg(CASE WHEN b = to_jsonb(" + lit + "::text) THEN 'null'::jsonb ELSE b END) FROM jsonb_array_elements(badges::jsonb) b)::text " +
+				"WHERE badges::jsonb @> jsonb_build_array(" + lit + "::text)"
+		];
+
+		MainDB.kkutu_shop.remove(['_id', id]).on(function () {
+			MainDB.kkutu_shop_desc.remove(['_id', id]).on(function () {
+				MainDB.kkutu_shop_desc.refreshLanguage(Language);
+				runStep(0, 0);
+			});
+		});
+		function runStep(i, affected) {
+			if (i >= steps.length) {
+				if (ctx && ctx.broadcastGameServers) ctx.broadcastGameServers('shop-remove', { id: id });
+				noticeAdmin(req, "상점 아이템 삭제", id, "보관함 정리 " + affected + "명");
+				return res.send({ result: 200, affected: affected });
+			}
+			MainDB.users.direct(steps[i], function (err, $res) {
+				if (err) {
+					JLog.error("상점 아이템 삭제 정리 오류: " + err.toString());
+					return res.status(500).send({ error: 500, step: i });
+				}
+				runStep(i + 1, i == 0 ? ($res.rowCount || 0) : affected);
+			}, true);
+		}
+	});
 };;
+var MEANING_MARKER = /＂\d+＂/g;
+function splitMeanings(mean) {
+	var markers = Array.from(String(mean || "").matchAll(MEANING_MARKER));
+
+	if (!markers.length) throw new Error('뜻 구분자를 찾을 수 없습니다.');
+	return markers.map(function (match, index) {
+		var end = index + 1 < markers.length ? markers[index + 1].index : mean.length;
+
+		return { marker: match[0], body: mean.slice(match.index + match[0].length, end) };
+	});
+}
+function removeThemeFromWord(row, theme) {
+	var meanings = splitMeanings(row.mean);
+	var types = String(row.type || '').split(',');
+	var themes = String(row.theme || '').split(',');
+	var retained;
+
+	if (themes.length !== meanings.length || types.length !== meanings.length) {
+		throw new Error('뜻(' + meanings.length + '), type(' + types.length + '), theme(' + themes.length + ') 항목 수가 일치하지 않습니다.');
+	}
+	retained = meanings.map(function (meaning, index) {
+		return { meaning: meaning, type: types[index], theme: themes[index] };
+	}).filter(function (entry) { return entry.theme.trim() !== theme; });
+
+	if (retained.length === meanings.length) return null;
+	if (!retained.length) return { deleteWord: true };
+	return {
+		deleteWord: false,
+		mean: retained.map(function (entry, index) { return '＂' + (index + 1) + '＂' + entry.meaning.body; }).join(''),
+		type: retained.map(function (entry) { return entry.type; }).join(','),
+		theme: retained.map(function (entry) { return entry.theme; }).join(',')
+	};
+}
 function noticeAdmin(req, ...args) {
 	JLog.info(`[운영자] ${req.originalUrl} ${req.ip} | ${args.join(' | ')}`);
 }
