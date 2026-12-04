@@ -1,0 +1,236 @@
+/**
+ * Rule the words! KKuTu Online
+ * Copyright (C) 2017 JJoriping(op@jjo.kr)
+ * 
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ * 
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ * 
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
+
+.LegalBox.Product {
+	width: 990px;
+	color: #18202C;
+	background-color: #FFFFFF;
+	box-shadow: 0 2px 1px #DFE4EB;
+}
+
+.LegalBox .product-title {
+	border-bottom-color: #DFE4EB;
+	color: #18202C;
+	font-weight: 700;
+	background-color: #F2F4F7;
+}
+
+.legal-nav {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 2px;
+	padding: 0 12px;
+	border-bottom: 2px solid #DFE4EB;
+}
+
+.legal-nav-item {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	height: 38px;
+	padding: 0 16px;
+	margin-bottom: -2px;
+	font-size: 13px;
+	font-weight: 700;
+	color: #8A94A4;
+	text-decoration: none;
+	border-bottom: 2px solid transparent;
+	transition: color 140ms ease, background-color 140ms ease;
+}
+
+.legal-nav-item:hover {
+	color: #18202C;
+	background-color: #F7F9FC;
+}
+
+.legal-nav-item.selected {
+	color: #18202C;
+	border-bottom-color: #4E5A6B;
+}
+
+.legal-body {
+	padding: 28px 40px 36px;
+}
+
+.legal-title {
+	margin: 0 0 20px;
+	padding-bottom: 14px;
+	font-size: 24px;
+	font-weight: 700;
+	color: #18202C;
+	border-bottom: 1px solid #DFE4EB;
+}
+
+.legal-content {
+	font-size: 14px;
+	line-height: 1.8;
+	color: #2B3645;
+}
+
+.legal-content h3 {
+	margin: 26px 0 8px;
+	padding-left: 10px;
+	font-size: 15px;
+	font-weight: 700;
+	line-height: 1.5;
+	color: #18202C;
+	border-left: 3px solid #4E5A6B;
+}
+
+.legal-content h3:first-child {
+	margin-top: 0;
+}
+
+.legal-content ul {
+	margin: 0 0 4px;
+	padding: 0 0 0 22px;
+}
+
+.legal-content li {
+	margin: 4px 0;
+	padding-left: 2px;
+}
+
+.legal-content li::marker {
+	color: #8A94A4;
+}
+
+.legal-content a {
+	color: #3B6FD6;
+	text-decoration: none;
+	word-break: break-all;
+}
+
+.legal-content a:hover {
+	text-decoration: underline;
+}
+
+.legal-lead {
+	margin: 0 0 4px;
+	font-size: 15px;
+	color: #18202C;
+}
+
+.legal-updated {
+	display: inline-block;
+	margin: 0 0 16px;
+	padding: 2px 10px;
+	font-size: 12px;
+	color: #4E5A6B;
+	background-color: #F2F4F7;
+	border: 1px solid #DFE4EB;
+}
+
+.legal-search {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin-bottom: 10px;
+	color: #8A94A4;
+}
+
+#legal-word-search {
+	box-sizing: border-box;
+	width: 320px;
+	height: 34px;
+	padding: 0 10px;
+	font-size: 13px;
+	color: #18202C;
+	background-color: #FFFFFF;
+	border: 1px solid #C9D1DC;
+	outline: none;
+	transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+#legal-word-search:focus {
+	border-color: #8A94A4;
+	box-shadow: 0 0 0 2px rgba(78, 90, 107, 0.2);
+}
+
+#legal-word-count {
+	margin-left: auto;
+	font-size: 12px;
+	color: #4E5A6B;
+}
+
+#legal-word-empty {
+	padding: 24px 0;
+	text-align: center;
+	color: #8A94A4;
+}
+
+.legal-content table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 13px;
+	line-height: 1.7;
+	border: 1px solid #DFE4EB;
+}
+
+.legal-content th {
+	padding: 9px 12px;
+	font-weight: 700;
+	text-align: left;
+	color: #4E5A6B;
+	background-color: #F2F4F7;
+	border-bottom: 1px solid #DFE4EB;
+}
+
+.legal-content td {
+	padding: 10px 12px;
+	vertical-align: top;
+	border-bottom: 1px solid #EDF1F6;
+}
+
+.legal-content table:not(#legal-word-table) tbody tr:hover td {
+	background-color: #F7F9FC;
+}
+
+#legal-word-table td.lw-code {
+	white-space: nowrap;
+	font-family: Consolas, monospace;
+	font-size: 12px;
+	font-weight: 700;
+	color: #4E5A6B;
+	border-right: 1px solid #EDF1F6;
+}
+
+#legal-word-table td.lw-name {
+	white-space: nowrap;
+	font-weight: 700;
+	color: #18202C;
+}
+
+#legal-word-table td.lw-rule {
+	font-weight: 400;
+	color: #2B3645;
+}
+
+#legal-word-table tbody:hover td {
+	background-color: #F7F9FC;
+}
+
+#legal-word-table td b {
+	display: inline-block;
+	margin-top: 4px;
+	padding: 1px 8px;
+	font-size: 12px;
+	font-weight: 700;
+	color: #4E5A6B;
+	background-color: #F2F4F7;
+}

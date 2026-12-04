@@ -1,0 +1,47 @@
+//-
+	Rule the words! KKuTu Online
+	Copyright (C) 2017 JJoriping(op@jjo.kr)
+	
+	This program is free software: you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation, either version 3 of the License, or
+	(at your option) any later version.
+	
+	This program is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
+	
+	You should have received a copy of the GNU General Public License
+	along with this program. If not, see <http://www.gnu.org/licenses/>.
+extends ../layout
+
+block CSS
+	link(rel='stylesheet', href='/css/in_legal.css')
+
+block Middle
+	-
+		const LEGAL_DOCS = [
+			{ key: 'agreement', name: '이용 약관', icon: 'file-text-o' },
+			{ key: 'policy', name: '운영 정책', icon: 'gavel' },
+			{ key: 'privacy', name: '개인정보 취급 방침', icon: 'lock' },
+			{ key: 'copyright', name: '저작권 안내', icon: 'copyright' },
+			{ key: 'word', name: '어인정 기준', icon: 'book' }
+		];
+		const LEGAL_CUR = String(locals.page || '').replace('legal/', '');
+	+separator(5)
+	div.LegalBox.Product
+		h5.product-title
+			+FA('balance-scale')
+			label 레전드끄투 정책
+		div.legal-nav
+			each doc in LEGAL_DOCS
+				a.legal-nav-item(href='/legal/' + doc.key, class=(doc.key === LEGAL_CUR ? 'selected' : ''))
+					+FA(doc.icon)
+					|  #{doc.name}
+		div.legal-body
+			h1.legal-title
+				block LegalTitle
+			div.legal-content
+				block LegalContent
+	+separator(10)
