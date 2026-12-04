@@ -62,6 +62,16 @@
 			$stage.ref.trigger('click');
 		}, 60000);
 		seekServers();
+
+		$(".portal-moremi").on('click', function () {
+			var el = this;
+
+			el.classList.remove("boing");
+			void el.offsetWidth;
+			el.classList.add("boing");
+		}).on('animationend', function (e) {
+			if (e.originalEvent.animationName == "PortalMoremiBoing") this.classList.remove("boing");
+		});
 	});
 	function seekServers() {
 		$.get("/servers", function (data) {

@@ -24,31 +24,49 @@ block CSS
 
 block Middle
 	+separator(5)
-	div(style='float: left; width: 100%;')
-		div(style='float: left; padding-left: 70px;')
-			h3#holder= L('title').replace(/\[.+?\]/g, "")
-			img#logo(src='/img/kkutu/short_logo.png')
-		div#menu-bar(style='float: right; margin-top: 110px;')
-			//- a(target='_blank', href='/serverlist', style='background-color: #63A95B;')= '프리서버 목록'
-			a(target='_blank', href='/wordsearch', style='background-color: #63A95B;')= '단어장'
-		div.jjoriping(style='margin-top: 40px;')
-			img.jjoObj.jjoEyeL(src='/img/jjoeyeL.png', style='left: -270px;')
-			img.jjoObj.jjoNose(src='/img/jjonose.png', style='left: -170px;')
-			img.jjoObj.jjoEyeR(src='/img/jjoeyeR.png', style='left: -70px;')
-			div.jjoDisplayBar(style='width: 325px; height: 85px;')
-				button#game-start.jjo-display= L('gameStart')
-	div(style='float: right; margin-top: -40px; width: 50%;')
-		div.server-list-box
-			h3.server-list-title
+	div.portal
+		div.portal-start.portal-card
+			div.portal-start-logo
+				img(src='/img/kkutu/logo.png', alt='')
+				h3#holder= L('title').replace(/\[.+?\]/g, "")
+			button#game-start= L('gameStart')
+		div.portal-banner
+			-
+				const FLOAT_WORDS = [
+					['글리세린', 70, 3, 21, 4.2],
+					['자라투스트라는이렇게말했다', 18, 11, 18, 5.1],
+					['로디지아', 83, 19, 24, 3.6],
+					['놀부', 7, 27, 20, 4.6],
+					['자동차', 64, 35, 22, 3.9],
+					['레몬', 27, 43, 21, 5.4],
+					['전래동화', 75, 51, 20, 4.4],
+					['드레스', 10, 59, 19, 3.7],
+					['끄나풀', 66, 67, 24, 5.0],
+					['투르크메니스탄', 20, 76, 17, 4.8]
+				];
+			div.portal-words
+				each w, i in FLOAT_WORDS
+					div.portal-word(style='left: ' + w[1] + '%; top: ' + w[2] + '%; font-size: ' + w[3] + 'px; animation-duration: ' + w[4] + 's; animation-delay: -' + (i * 0.7) + 's;')= w[0]
+			div.portal-moremi-wrap
+				div.portal-moremi-sway
+					img.portal-moremi(src='/img/kkutu/portal_moremi.png', alt='')
+			div.portal-banner-text
+				div.portal-banner-sub= L('meta_desc')
+				div.portal-banner-title= L('title').replace(/\[.+?\]/g, "")
+		div.portal-servers.portal-card
+			h3.portal-card-title
+				+FA('server')
+				label= L('serverList')
+				label#server-total
 				a#server-refresh
 					+FA('refresh')
 					+Expl(L('serverRefresh'))
-				label= L('serverList')
-				label#server-total(style='color: #AAA; font-size: 13px;')
 			div#server-list
-	div(style='float: left; width: calc(100% - 4px); border: 2px solid #CCC; margin-top: 10px; background-color: #EEE;')
-		iframe#kkutu-bulletin(width='100%', height='400px', src='/kkutu_bulletin.html')
-		// iframe#kkutu-bulletin(width='100%', height='400px', src='/kkutu_bulletin_old.html')
+		div.portal-bulletin.portal-card
+			h3.portal-card-title
+				+FA('history')
+				label 업데이트 내역
+			iframe#kkutu-bulletin(src='/kkutu_bulletin.html')
 	+separator(10)
 
 block Bottom
