@@ -21,7 +21,6 @@ var MainDB = require("../db");
 var GLOBAL = require("../../sub/global.json");
 var JLog = require("../../sub/jjlog");
 var PgEscape = require("pg-escape");
-var BULK_LIMIT = 2000;
 var Lizard = require("../../sub/lizard.js");
 var Language = {
 	'ko_KR': require("../lang/ko_KR.json"),
@@ -181,10 +180,8 @@ exports.run = function (Server, page, ctx) {
 			case 'word': cond = ['_id', new RegExp(esc)]; break;
 			default: return res.sendStatus(400);
 		}
-		TABLE.find(cond).limit(['_id', true]).limit(BULK_LIMIT + 1).on(function ($docs) {
-			var list = ($docs || []).map(function (v) { return v._id; }).sort();
-
-			res.send({ list: list.slice(0, BULK_LIMIT), more: list.length > BULK_LIMIT });
+		TABLE.find(cond).limit(['_id', true]).on(function ($docs) {
+			res.send({ list: ($docs || []).map(function (v) { return v._id; }).sort(), more: false });
 		});
 	});
 	Server.post("/gwalli/kkutudb-delete", function (req, res) {
@@ -197,7 +194,7 @@ exports.run = function (Server, page, ctx) {
 		try { list = JSON.parse(req.body.list); } catch (e) { return res.sendStatus(400); }
 		if (!TABLE || !TABLE.remove || !Array.isArray(list)) return res.sendStatus(400);
 		list = list.filter(function (v) { return typeof v == 'string' && v.length; });
-		if (!list.length || list.length > BULK_LIMIT) return res.sendStatus(400);
+		if (!list.length) return res.sendStatus(400);
 
 		var theme = typeof req.body.theme == 'string' ? req.body.theme.trim() : "";
 

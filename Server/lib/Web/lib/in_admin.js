@@ -56,12 +56,19 @@
 				bulkSearch = search;
 				bulkLast = -1;
 				if (!res.list.length) $list.text("검색 결과가 없습니다.");
-				res.list.forEach(function (word) {
-					$list.append($("<label>").addClass("bulk-item")
-						.append($("<input>").attr('type', "checkbox").val(word))
-						.append($("<span>").text(word))
-					);
-				});
+				$list.append(res.list.map(function (word) {
+					var label = document.createElement("label");
+					var input = document.createElement("input");
+					var span = document.createElement("span");
+
+					label.className = "bulk-item";
+					input.type = "checkbox";
+					input.value = word;
+					span.textContent = word;
+					label.appendChild(input);
+					label.appendChild(span);
+					return label;
+				}));
 				updateBulkInfo(res.more);
 			}).fail(function () {
 				$("#bulk-list").text("검색에 실패했습니다.");

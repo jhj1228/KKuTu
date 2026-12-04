@@ -358,7 +358,6 @@
 	gap: 0;
 }
 
-/* 목록이 내용만큼 늘어나지 않고 안에서 스크롤되도록 높이 고정 */
 .admin-split #bulk-list,
 .admin-split #db-list {
 	flex: none;
