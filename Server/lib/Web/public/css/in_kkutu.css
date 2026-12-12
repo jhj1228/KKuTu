@@ -204,18 +204,44 @@ iframe {
 	width: 20px !important;
 }
 
+#ProfileDiag .profile-place-bar {
+	display: flex;
+	align-items: center;
+	min-height: 26px;
+}
+
+#ProfileDiag .profile-place-bar > h4 {
+	flex: none;
+	float: none;
+}
+
 #ProfileDiag #profile-place {
-	width: calc(100% - 190px) !important;
+	flex: 1;
+	min-width: 0;
+	width: auto !important;
 }
 
 #ProfileDiag #profile-badges {
 	display: flex;
-	float: right;
+	flex: none;
+	float: none;
 	align-items: center;
+	justify-content: center;
 	gap: 4px;
-	padding: 3px 4px;
+	box-sizing: border-box;
+	height: 24px;
+	padding: 0 5px;
 	margin-right: 4px;
 	background-color: #00000010;
+}
+
+#ProfileDiag #profile-badges .profile-badge {
+	float: none;
+	flex: none;
+	margin: 0;
+	background-position: center;
+	background-repeat: no-repeat;
+	background-size: contain;
 }
 
 #ProfileDiag #profile-badges:empty {
@@ -3970,6 +3996,12 @@ label.profile-tag {
 	border: 2px solid #61B8FF;
 }
 
+.dress-item.cf-tray-selected {
+	border: none;
+	outline: 2px solid #61B8FF;
+	outline-offset: -2px;
+}
+
 #cf-dict {
 	margin: 2px 0px;
 	height: 166px;
@@ -4495,5 +4527,55 @@ label.profile-tag {
 		margin-top: -25px;
 		font-size: 20px;
 		opacity: 0.1;
+	}
+}
+
+.jjo-turn-time .graph-bar,
+.jjo-round-time .graph-bar {
+	transition: width 100ms linear;
+}
+
+body.dialog-dragging,
+body.dialog-dragging * {
+	user-select: none !important;
+	cursor: grabbing !important;
+}
+
+.kick-vote-time .graph-bar {
+	transition: width 1s linear;
+}
+
+.my-okg .graph-bar {
+	transition: width 1s linear;
+}
+
+.my-gauge .graph-bar {
+	transition: width 400ms ease;
+}
+
+.result-me-before-bar,
+.result-me-current-bar,
+.result-me-bonus-bar {
+	transition: width 60ms linear;
+}
+
+#Chat {
+	scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.jjo-turn-time .graph-bar,
+	.jjo-round-time .graph-bar,
+	.kick-vote-time .graph-bar,
+	.my-okg .graph-bar,
+	.my-gauge .graph-bar,
+	.result-me-before-bar,
+	.result-me-current-bar,
+	.result-me-bonus-bar {
+		transition: none;
+	}
+
+	#Chat {
+		scroll-behavior: auto;
 	}
 }

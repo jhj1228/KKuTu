@@ -1807,3 +1807,7 @@ iframe {
 		opacity: 0;
 	}
 }
+.jjo-turn-time .graph-bar,
+.jjo-round-time .graph-bar {
+	transition: width 200ms linear;
+}

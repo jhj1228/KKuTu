@@ -89,6 +89,58 @@ var _setTimeout = setTimeout;
  * along with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+// jQuery 1.9의 .animate()는 13ms setInterval로 돌아 화면 갱신과 어긋나 끊겨 보임 → requestAnimationFrame으로 교체
+(function () {
+	var raf = 0;
+
+	if (!window.requestAnimationFrame || !$.fx) return;
+	function loop() {
+		raf = 0;
+		$.fx.tick();
+		if ($.timers.length && !raf) raf = requestAnimationFrame(loop);
+	}
+	$.fx.start = function () {
+		if (!raf) raf = requestAnimationFrame(loop);
+	};
+	$.fx.stop = function () {
+		if (raf) cancelAnimationFrame(raf);
+		raf = 0;
+	};
+})();
+
+// 게이지 바: 조금씩 줄어드는 건 부드럽게, 리셋처럼 크게 바뀌는 순간(꽉 참·끝남)은 예전처럼 즉시
+(function () {
+	var origWidth = $.fn.width;
+
+	function toPercent(el, v) {
+		var pw = el.parentNode ? el.parentNode.clientWidth : 0;
+
+		if (typeof v == "string" && v.slice(-1) == "%") return parseFloat(v);
+		v = parseFloat(v);
+		if (isNaN(v)) return null;
+		return pw ? v / pw * 100 : null;
+	}
+	$.fn.width = function (v) {
+		if (!arguments.length || typeof v == "function") return origWidth.apply(this, arguments);
+		this.each(function () {
+			var now, next;
+
+			if (!$(this).hasClass("graph-bar")) return origWidth.call($(this), v);
+			now = this.style.width ? toPercent(this, this.style.width) : 0;
+			next = toPercent(this, v);
+			if (now === null || next === null || Math.abs(next - now) > 15) {
+				this.style.transition = "none";
+				origWidth.call($(this), v);
+				void this.offsetWidth;
+				this.style.transition = "";
+			} else {
+				origWidth.call($(this), v);
+			}
+		});
+		return this;
+	};
+})();
+
 $(document).ready(function () {
 	var i;
 
@@ -399,6 +451,7 @@ $(document).ready(function () {
 
 		$(".dialog-front").removeClass("dialog-front");
 		$pd.addClass("dialog-front");
+		e.preventDefault(); // 드래그 중 글자가 선택되며 끊기는 것 방지
 		startDrag($pd, e.pageX, e.pageY);
 	}).on('mouseup', function (e) {
 		stopDrag();
@@ -479,17 +532,35 @@ $(document).ready(function () {
 	$(window).on('beforeunload', function (e) {
 		if ($data.room) return L['sureExit'];
 	});
+	// 다이얼로그 드래그: 화면 갱신 주기(requestAnimationFrame)에 맞춰 한 번만 위치를 옮겨 부드럽게
 	function startDrag($diag, sx, sy) {
 		var pos = $diag.position();
-		$(window).on('mousemove.kkutuDrag', function (e) {
-			var dx = e.pageX - sx, dy = e.pageY - sy;
+		var el = $diag[0];
+		var nx = pos.left, ny = pos.top;
+		var raf = 0;
 
-			$diag.css('left', pos.left + dx);
-			$diag.css('top', pos.top + dy);
+		stopDrag();
+		$("body").addClass("dialog-dragging");
+		$(window).on('mousemove.kkutuDrag', function (e) {
+			nx = pos.left + e.pageX - sx;
+			ny = pos.top + e.pageY - sy;
+			if (!raf) raf = requestAnimationFrame(function () {
+				raf = 0;
+				el.style.left = nx + "px";
+				el.style.top = ny + "px";
+			});
+		}).on('mouseup.kkutuDrag blur.kkutuDrag', function () {
+			stopDrag();
 		});
+		$data._dragRaf = function () { if (raf) cancelAnimationFrame(raf); raf = 0; el.style.left = nx + "px"; el.style.top = ny + "px"; };
 	}
 	function stopDrag($diag) {
-		$(window).off('mousemove.kkutuDrag');
+		$(window).off('.kkutuDrag');
+		$("body").removeClass("dialog-dragging");
+		if ($data._dragRaf) {
+			$data._dragRaf();
+			delete $data._dragRaf;
+		}
 	}
 	$(".result-me-gauge .graph-bar").addClass("result-me-before-bar");
 	$(".result-me-gauge")
