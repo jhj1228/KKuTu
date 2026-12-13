@@ -395,3 +395,69 @@
 	height: 24px;
 	line-height: 20px;
 }
+
+#wreq-badge {
+	display: none;
+	margin-left: 4px;
+	padding: 0 6px;
+	font-size: 11px;
+	font-style: normal;
+	font-weight: 700;
+	line-height: 16px;
+	color: #FFFFFF;
+	background-color: #DC3545;
+}
+
+.wreq-table-wrap {
+	max-height: 420px;
+	overflow-y: auto;
+}
+
+#wreq-data .wreq-word {
+	font-weight: 700;
+}
+
+#wreq-data .wreq-note {
+	max-width: 280px;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+#wreq-data .wreq-none {
+	padding: 16px;
+	text-align: center;
+	color: #8A94A4;
+}
+
+#wreq-data .wreq-row-approved,
+#wreq-data .wreq-row-rejected {
+	color: #8A94A4;
+}
+
+.wreq-st {
+	padding: 1px 6px;
+	font-size: 11px;
+}
+
+.wreq-st-pending {
+	color: #A86A0C;
+	background-color: #FFF3D6;
+}
+
+.wreq-st-approved {
+	color: #16865A;
+	background-color: #E5F5EC;
+}
+
+.wreq-st-rejected {
+	color: #DC3545;
+	background-color: #FCEBED;
+}
+
+#wreq-info {
+	display: inline;
+	margin-right: auto;
+	font-size: 12px;
+	color: #4E5A6B;
+}

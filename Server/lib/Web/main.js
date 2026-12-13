@@ -215,6 +215,13 @@ DB.ready = function () {
 		if (enhanceError) JLog.error("아이템 강화 테이블 생성 실패: " + enhanceError.toString());
 	}, true);
 
+	DB.users.direct("CREATE TABLE IF NOT EXISTS word_request (id serial PRIMARY KEY, user_id character varying(64) NOT NULL, nickname text, word text NOT NULL, lang character varying(4) NOT NULL, db character varying(4), note text, status character varying(16) NOT NULL DEFAULT 'pending', created_at timestamp with time zone NOT NULL DEFAULT CURRENT_TIMESTAMP, handled_at timestamp with time zone)", function (requestError) {
+		if (requestError) return JLog.error("단어 요청 테이블 생성 실패: " + requestError.toString());
+		DB.users.direct("ALTER TABLE word_request ADD COLUMN IF NOT EXISTS theme character varying(16)", function (alterError) {
+			if (alterError) JLog.error("단어 요청 주제 칸 추가 실패: " + alterError.toString());
+		}, true);
+	}, true);
+
 	DB.users.direct("CREATE TABLE IF NOT EXISTS mailbox_rewards (user_id character varying(64) NOT NULL, reward_id character varying(64) NOT NULL, created_at timestamp with time zone NOT NULL DEFAULT CURRENT_TIMESTAMP, claimed_at timestamp with time zone, expired_at timestamp with time zone, PRIMARY KEY (user_id, reward_id))", function (error) {
 		if (error) return JLog.error("우편함 보상 테이블 생성 실패: " + error.toString());
 

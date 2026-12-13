@@ -206,6 +206,7 @@ $(document).ready(function () {
 			obtainOK: $("#obtain-ok"),
 			help: $("#HelpDiag"),
 			report: $("#ReportDiag"),
+			wordRequest: $("#WordRequestDiag"),
 			reportOK: $("#report-ok"),
 			alert: $("#AlertDiag"),
 			alertText: $("#alert-text"),
@@ -1032,6 +1033,53 @@ $(document).ready(function () {
 			if (res.error) return $("#dict-output").html(res.error + ": " + L['wpFail_' + res.error]);
 
 			$("#dict-output").html(L['wpSuccess'] + "(" + res.message + ")");
+		});
+	});
+	function getRequestWords() {
+		var seen = {};
+
+		return ($("#wreq-words").val() || "").split(/[\s,]+/).filter(function (w) {
+			if (!w || seen[w]) return false;
+			return seen[w] = true;
+		});
+	}
+	function updateRequestCount() {
+		$("#wreq-count").text(L['wrCount'].replace("{V1}", getRequestWords().length));
+	}
+	$("#dict-request").on('click', function (e) {
+		if ($data.guest) return fail(421);
+		$("#wreq-words").val(($("#dict-input").val() || "").replace(/[^가-힣0-9]/g, ""));
+		$("#wreq-theme").val("");
+		updateRequestCount();
+		if (!showDialog($stage.dialog.wordRequest, true)) return;
+		$("#wreq-theme").focus();
+	});
+	$("#wreq-words").on('input', updateRequestCount);
+	$("#wreq-ok").on('click', function (e) {
+		var $btn = $(e.currentTarget);
+		var words = getRequestWords();
+
+		if ($btn.is(':disabled')) return;
+		if (!$("#wreq-theme").val()) return fail(491);
+		if (!words.length) return fail(490);
+		$btn.prop('disabled', true);
+		$.post("/word-request", { words: words.join(","), theme: $("#wreq-theme").val() }, function (res) {
+			var msg = [], why = {};
+
+			$btn.prop('disabled', false);
+			if (res.error) return fail(res.error);
+			if (res.added.length) {
+				msg.push(L['wrDone'].replace("{V1}", res.added.length));
+				$("#wreq-words").val("");
+				updateRequestCount();
+			}
+			res.skipped.forEach(function (o) { (why[o.error] = why[o.error] || []).push(o.word); });
+			Object.keys(why).forEach(function (code) {
+				msg.push(L['wrSkip_' + code] + ": " + why[code].map(function (w) { return $("<i>").text(w).html(); }).join(", "));
+			});
+			showAlert(msg.join("<br>"));
+		}).fail(function () {
+			$btn.prop('disabled', false);
 		});
 	});
 	$stage.dialog.dictSearch.on('click', function (e) {

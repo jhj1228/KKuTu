@@ -41,6 +41,28 @@ exports.run = function (Server, page, ctx) {
 			res.send({ list: $list });
 		});
 	});
+	Server.get("/gwalli/word-request", function (req, res) {
+		if (!checkAdmin(req, res)) return;
+		var where = req.query.status == "all" ? "" : " WHERE status = 'pending'";
+
+		MainDB.users.direct("SELECT id, user_id, nickname, word, lang, db, theme, note, status, created_at, handled_at FROM word_request" + where + " ORDER BY id DESC LIMIT 300", function (error, $res) {
+			if (error) return res.json({ error: 500 });
+			res.json({ list: $res.rows });
+		}, true);
+	});
+	Server.post("/gwalli/word-request", function (req, res) {
+		if (!checkAdmin(req, res)) return;
+		if (req.body.pw != GLOBAL.PASS) return res.sendStatus(400);
+		var status = req.body.status;
+		var ids = String(req.body.ids || "").split(',').map(Number).filter(function (v) { return v > 0 && Math.floor(v) === v; });
+
+		if (["approved", "rejected", "pending"].indexOf(status) == -1 || !ids.length) return res.sendStatus(400);
+		MainDB.users.direct("UPDATE word_request SET status = " + PgEscape.literal(status) + ", handled_at = " + (status == "pending" ? "NULL" : "CURRENT_TIMESTAMP") + " WHERE id IN (" + ids.join(",") + ")", function (error, $res) {
+			if (error) return res.json({ error: 500 });
+			JLog.log("[단어 요청 처리] " + ids.join(",") + " → " + status);
+			res.json({ affected: $res.rowCount });
+		}, true);
+	});
 	Server.get("/gwalli/gamsi", function (req, res) {
 		if (!checkAdmin(req, res)) return;
 

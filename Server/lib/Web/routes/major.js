@@ -21,6 +21,8 @@ var PgEscape = require("pg-escape");
 var MainDB = require("../db");
 var JLog = require("../../sub/jjlog");
 var GLOBAL = require("../../sub/global.json");
+var https = require("https");
+var THEME_NAME = (require("../lang/ko_KR.json").kkutu) || {};
 var Const = require("../../const");
 
 var ATTENDANCE_REWARD = 100;
@@ -206,6 +208,54 @@ function isEnhanceable(options) {
 	return false;
 }
 var ENHANCING = {};
+function escapeDiscordText(text) {
+	return String(text == null ? "" : text).replace(/([\\`*_~|>#\[\]()@<:-])/g, "\\$1");
+}
+function sendWordRequestToDiscord(r) {
+	var hook = GLOBAL.DISCORD_WEBHOOK_URL;
+	var url, body, req, wordText;
+	var themeText = (THEME_NAME["theme_" + r.theme] || r.theme) + " (" + r.theme + ")";
+
+	if (!hook) return JLog.warn("디스코드 웹훅(DISCORD_WEBHOOK_URL)이 설정되지 않아 단어 요청 알림을 보내지 못했습니다.");
+	try {
+		url = new URL(hook);
+	} catch (e) {
+		return JLog.error("단어 요청 웹훅 주소가 올바르지 않습니다.");
+	}
+	wordText = r.words.slice(0, 5).join(", ") + (r.words.length > 5 ? " 외 " + (r.words.length - 5) + "개" : "");
+	body = Buffer.from(JSON.stringify({
+		username: "KKuTu 단어 요청 봇",
+		allowed_mentions: { parse: [] },
+		embeds: [{
+			title: "단어 추가 요청 " + r.words.length + "개 - " + (THEME_NAME["theme_" + r.theme] || r.theme),
+			color: 0x3573E4,
+			fields: [
+				{ name: "신청자", value: escapeDiscordText(r.nickname || "(이름 없음)") + " (" + escapeDiscordText(r.uid) + ")", inline: true },
+				{ name: "주제", value: escapeDiscordText(themeText), inline: true },
+				{ name: "단어 (" + r.words.length + "개)", value: "```\n" + wordText + "\n```", inline: false }
+			],
+			timestamp: new Date().toISOString()
+		}]
+	}), "utf8");
+	req = https.request(url, {
+		method: 'POST',
+		timeout: 10000,
+		headers: { 'Content-Type': "application/json", 'Content-Length': body.length }
+	}, function (res) {
+		res.resume();
+		if (res.statusCode < 200 || res.statusCode >= 300) JLog.error("단어 요청 웹훅 응답 오류: HTTP " + res.statusCode);
+	});
+	req.on('timeout', function () {
+		req.destroy(new Error("timeout"));
+	});
+	req.on('error', function (e) {
+		JLog.error("단어 요청 웹훅 오류: " + e.message);
+	});
+	req.end(body);
+}
+var WORD_REQUEST = {
+	COOLDOWN: 30000
+};
 
 function getAidValue(options, key) {
 	var v = Number((options || {})[key]);
@@ -949,6 +999,58 @@ exports.run = function (Server, page) {
 			});
 		});
 		// res.send(getCFRewards(req.params.word, Number(req.query.l || 0)));
+	});
+	Server.post("/word-request", function (req, res) {
+		if (!req.session.profile) return res.json({ error: 400 });
+		if (req.session.profile.guest) return res.json({ error: 421 });
+		var uid = req.session.profile.id;
+		var nickname = String(req.session.profile.title || req.session.profile.name || "");
+		var theme = String(req.body.theme || "");
+		var now = Date.now();
+		var words = [], bad = [], seen = {};
+
+		if (Const.KO_INJEONG.indexOf(theme) == -1) return res.json({ error: 491 });
+		String(req.body.words || "").split(/[\s,]+/).forEach(function (w) {
+			if (!w || seen[w]) return;
+			seen[w] = true;
+			if (/^[가-힣]([가-힣0-9]*[가-힣])?$/.test(w)) words.push(w);
+			else bad.push(w);
+		});
+		if (!words.length) return res.json({ error: 490 });
+		if (now - (req.session.wordRequestAt || 0) < WORD_REQUEST.COOLDOWN) return res.json({ error: 488 });
+
+		var inList = words.map(function (w) { return PgEscape.literal(w); }).join(",");
+
+		MainDB.users.direct("SELECT _id, theme FROM kkutu_ko_p WHERE _id IN (" + inList + ")", function (error, $dict) {
+			var exists = {};
+
+			if (error) return res.json({ error: 500 });
+			$dict.rows.forEach(function (r) {
+				if (String(r.theme || "").split(/\s*,\s*/).indexOf(theme) != -1) exists[r._id] = true;
+			});
+			MainDB.users.direct("SELECT ARRAY(SELECT word FROM word_request WHERE status = 'pending' AND lang = 'ko' AND theme = " + PgEscape.literal(theme) + " AND word IN (" + inList + ")) AS same", function (error, $cnt) {
+				var pending = {}, added = [], skipped = [];
+
+				if (error) return res.json({ error: 500 });
+				($cnt.rows[0].same || []).forEach(function (w) { pending[w] = true; });
+				words.forEach(function (w) {
+					if (exists[w]) skipped.push({ word: w, error: 486 });
+					else if (pending[w]) skipped.push({ word: w, error: 487 });
+					else added.push(w);
+				});
+				bad.forEach(function (w) { skipped.push({ word: w, error: 490 }); });
+				if (!added.length) return res.json({ result: 200, added: [], skipped: skipped });
+				req.session.wordRequestAt = now;
+				MainDB.users.direct("INSERT INTO word_request (user_id, nickname, word, lang, db, theme) VALUES " + added.map(function (w) {
+					return "(" + [PgEscape.literal(uid), PgEscape.literal(nickname), PgEscape.literal(w), "'ko'", "'p'", PgEscape.literal(theme)].join(", ") + ")";
+				}).join(", "), function (insertError) {
+					if (insertError) return res.json({ error: 500 });
+					JLog.log("[단어 요청] " + added.join(", ") + " (" + theme + ") by " + uid);
+					res.json({ result: 200, added: added, skipped: skipped });
+					sendWordRequestToDiscord({ uid: uid, nickname: nickname, words: added, theme: theme });
+				}, true);
+			}, true);
+		}, true);
 	});
 	Server.get("/dict/:word", function (req, res) {
 		var word = req.params.word;

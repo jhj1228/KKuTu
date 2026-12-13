@@ -631,6 +631,23 @@ block Middle
 				option(value="p", selected)= '표준 사전'
 				option(value="u")= '복합 사전'
 			button#dict-search= L('SEARCH')
+			button#dict-request= L('wordRequest')
+	+Dialog('WordRequestDiag', 340, 330, L('wrTitle'))
+		div.dialog-bar
+			h4.wreq-label= L('wrTheme')
+		div.dialog-bar
+			select#wreq-theme
+				option(value='', selected, disabled)= L('wrThemeNone')
+				each t in (locals.KO_INJEONG || [])
+					option(value=t)= L('theme_' + t)
+		div.dialog-bar
+			h4.wreq-label= L('wrWord')
+		div.dialog-bar
+			textarea#wreq-words(placeholder=L('wrWordX'))
+		div.dialog-bar
+			div#wreq-count
+		div.dialog-bar.tail-button
+			button#wreq-ok= L('wrSubmit')
 	+Dialog('InviteDiag', 300, 420, L('invite'))
 		div.invite-board(style='height: 355px; overflow-y: scroll;')
 		div.dialog-bar.tail-button#invite-robot-bar

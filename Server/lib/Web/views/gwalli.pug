@@ -48,6 +48,10 @@ block Middle
 				button.admin-tab(data-tab='word')
 					+FA('book')
 					|  끄투 DB
+				button.admin-tab(data-tab='request')
+					+FA('inbox')
+					|  단어 요청
+					i#wreq-badge
 			div.admin-panel(data-panel='user')
 				section.admin-section
 					h4.admin-section-title 유저 DB 다루기
@@ -112,6 +116,31 @@ block Middle
 					div.admin-actions
 						button#shop-add 추가
 						button#shop-apply.admin-primary 적용
+			div.admin-panel(data-panel='request')
+				section.admin-section
+					h4.admin-section-title 단어 추가 요청
+					div.admin-control
+						select#wreq-filter
+							option(value='pending', selected) 검토 중
+							option(value='all') 전체 (최근 300건)
+						button#wreq-load.admin-primary 불러오기
+					div.admin-table-wrap.wreq-table-wrap
+						table.admin-table
+							thead: tr
+								td: input#wreq-check-all(type='checkbox')
+								td 단어
+								td 사전
+								td 주제
+								td 요청자
+								td 요청일
+								td 상태
+							tbody#wreq-data
+					div.admin-actions
+						span#wreq-info
+						button#wreq-to-form(title='선택한 단어를 끄투 DB 탭의 단어 추가 칸에 넣습니다') 추가 폼에 넣기
+						button#wreq-approve.admin-primary 승인(추가 완료)
+						button#wreq-reject.admin-danger 반려
+						button#wreq-reset 검토 중으로 되돌리기
 			div.admin-panel(data-panel='word')
 				section.admin-section
 					h4.admin-section-title 끄투 DB 다루기

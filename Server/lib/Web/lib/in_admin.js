@@ -32,6 +32,104 @@
 		});
 		try { showAdminTab(localStorage.getItem("gwalliTab") || "user"); } catch (e) { showAdminTab("user"); }
 
+		var WREQ_DB = { g: "기초", p: "표준", u: "복합" };
+		var WREQ_STATUS = { pending: "검토 중", approved: "추가됨", rejected: "반려" };
+		var wreqRows = {};
+
+		function loadWordRequests() {
+			var status = $("#wreq-filter").val();
+
+			$("#wreq-info").text("불러오는 중...");
+			$.get("/gwalli/word-request?status=" + status, function (res) {
+				var $body = $("#wreq-data").empty();
+				var pending = 0;
+
+				if (res.error) return $("#wreq-info").text("불러오지 못했습니다. (" + res.error + ")");
+				wreqRows = {};
+				res.list.forEach(function (r) {
+					wreqRows[r.id] = r;
+					if (r.status == "pending") pending++;
+					$body.append($("<tr>").attr('data-id', r.id).addClass("wreq-row-" + r.status)
+						.append($("<td>").append($("<input>").attr('type', "checkbox").addClass("wreq-check")))
+						.append($("<td>").addClass("wreq-word").text(r.word))
+						.append($("<td>").text(WREQ_DB[r.db] || r.db || ""))
+						.append($("<td>").text(r.theme || "-"))
+						.append($("<td>").text(r.nickname || r.user_id).attr('title', r.user_id))
+						.append($("<td>").text(new Date(r.created_at).toLocaleString()))
+						.append($("<td>").append($("<b>").addClass("wreq-st wreq-st-" + r.status).text(WREQ_STATUS[r.status] || r.status)))
+					);
+				});
+				if (!res.list.length) $body.append($("<tr>").append($("<td>").attr('colspan', 7).addClass("wreq-none").text("요청이 없습니다.")));
+				$("#wreq-check-all").prop('checked', false);
+				if (status == "pending") updateWreqBadge(pending);
+				updateWreqInfo();
+			});
+		}
+		function updateWreqBadge(n) {
+			$("#wreq-badge").text(n > 0 ? n : "").toggle(n > 0);
+		}
+		function updateWreqInfo() {
+			var total = $("#wreq-data .wreq-check").length;
+
+			$("#wreq-info").text(total ? ($(".wreq-check:checked").length + " / " + total + "건 선택") : "");
+		}
+		function getWreqSelected() {
+			return $("#wreq-data .wreq-check:checked").map(function () {
+				return wreqRows[$(this).closest("tr").attr('data-id')];
+			}).get();
+		}
+		function setWreqStatus(status, label) {
+			var list = getWreqSelected();
+
+			if (!list.length) return alert("처리할 요청을 선택해 주세요.");
+			if (!$("#db-password").val()) return alert("위쪽 '자격'에 암호를 입력해 주세요.");
+			if (!confirm(list.length + "건을 '" + label + "' 처리합니다.")) return;
+			$.post("/gwalli/word-request", {
+				pw: $("#db-password").val(),
+				status: status,
+				ids: list.map(function (r) { return r.id; }).join(',')
+			}, function (res) {
+				if (res && res.error) return alert("처리하지 못했습니다. (" + res.error + ")");
+				loadWordRequests();
+			}).fail(function (xhr) {
+				alert(xhr.status == 400 ? "암호가 틀렸거나 요청이 잘못되었습니다." : "처리하지 못했습니다.");
+			});
+		}
+		$("#wreq-load").on('click', loadWordRequests);
+		$("#wreq-filter").on('change', loadWordRequests);
+		$(".admin-tab[data-tab='request']").on('click', loadWordRequests);
+		$("#wreq-check-all").on('change', function () {
+			$("#wreq-data .wreq-check").prop('checked', this.checked);
+			updateWreqInfo();
+		});
+		$("#wreq-data").on('change', ".wreq-check", updateWreqInfo);
+		$("#wreq-approve").on('click', function () { setWreqStatus("approved", "승인(추가 완료)"); });
+		$("#wreq-reject").on('click', function () { setWreqStatus("rejected", "반려"); });
+		$("#wreq-reset").on('click', function () { setWreqStatus("pending", "검토 중"); });
+		$("#wreq-to-form").on('click', function () {
+			var list = getWreqSelected();
+			var dbs = {};
+			var words, cur, themes;
+
+			if (!list.length) return alert("추가 폼에 넣을 요청을 선택해 주세요.");
+			list.forEach(function (r) { dbs[r.db || "p"] = true; });
+			if (Object.keys(dbs).length > 1) return alert("사전 종류가 다른 요청이 섞여 있습니다. 같은 사전끼리 선택해 주세요.");
+			words = list.map(function (r) { return r.word; });
+			cur = $("#db-list").val().trim();
+			$("#db-lang").val("ko");
+			$("#db-db").val(Object.keys(dbs)[0]);
+			$("#db-list").val((cur ? cur + "\n" : "") + words.join("\n"));
+			themes = {};
+			list.forEach(function (r) { themes[r.theme || ""] = true; });
+			if (Object.keys(themes).length == 1 && Object.keys(themes)[0]) $("#db-theme").val(Object.keys(themes)[0]);
+			showAdminTab("word");
+			$("#db-theme").focus();
+		});
+		if ($(".admin-tab.selected").attr('data-tab') == "request") loadWordRequests();
+		else $.get("/gwalli/word-request?status=pending", function (res) {
+			if (res && res.list) updateWreqBadge(res.list.length);
+		});
+
 		var bulkLast = -1;
 		var bulkSearch = null;
 		function updateBulkInfo(more) {
