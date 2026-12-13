@@ -7093,7 +7093,6 @@ function drawEnhance() {
 	});
 	drawEnhanceInfo();
 }
-// 보유 개수 (기간제 {value}와 일반 숫자 둘 다)
 function getBoxCount(id) {
 	var bd = ($data.box || {})[id];
 
@@ -7105,7 +7104,6 @@ function getAidValue(id, key) {
 
 	return (isNaN(v) || v < 0) ? 0 : Math.min(1, v);
 }
-// 강화 보조 아이템 체크박스 상태를 그리고, 이번 강화에 적용될 효과를 돌려줌 (level이 null이면 선택 불가 상태)
 function drawEnhanceAids(level) {
 	var cfg = $data.enhance || {};
 	var R = { rate: 0, safe: 0 };
