@@ -72,7 +72,10 @@ exports.ENHANCE = {
 	COST: [100, 200, 300, 500, 800, 1200, 1700, 2300, 3000, 4000],
 	DESTROY_LEVEL: 8,
 	DESTROY: [0, 0, 0, 0, 0, 0, 0, 0, 0.3, 0.4],
-	REFUND: 0.3
+	REFUND: 0.3,
+	AID_RATE: "enhRate",
+	AID_SAFE: "enhSafe",
+	AID_DEFAULT: { eRate: 0.1, eSafe: 0.5 }
 };
 exports.CATEGORIES = ["all", "spec", "skin", "badge", "head", "eye", "mouth", "clothes", "hs", "deco", "back"];
 exports.AVAIL_EQUIP = [
@@ -80,7 +83,7 @@ exports.AVAIL_EQUIP = [
 	"Mhead", "Meye", "Mmouth", "Mhand", "Mclothes", "Mshoes", "Mback", "Mfront", "Mskin", "Mdeco"
 ];
 exports.GROUPS = {
-	'spec': ["PIX", "PIY", "PIZ", "CNS"],
+	'spec': ["PIX", "PIY", "PIZ", "CNS", "ENH"],
 	'skin': ["NIK", "Mskin"],
 	'badge': ["BDG1", "BDG2", "BDG3", "BDG4", "PBG"],
 	'head': ["Mhead"],

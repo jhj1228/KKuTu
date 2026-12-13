@@ -802,6 +802,15 @@ block Middle
 			div#enhance-after.enhance-view
 		div.dialog-bar
 			div#enhance-goods.goods-box
+		div.dialog-bar.enhance-aids
+			label.enhance-aid#enhance-aid-rate-box
+				input#enhance-aid-rate(type='checkbox')
+				i.enhance-aid-name= L('enhanceAidRate')
+				i.enhance-aid-count#enhance-aid-rate-count
+			label.enhance-aid#enhance-aid-safe-box
+				input#enhance-aid-safe(type='checkbox')
+				i.enhance-aid-name= L('enhanceAidSafe')
+				i.enhance-aid-count#enhance-aid-safe-count
 		div.dialog-bar.tail-button
 			button#enhance-ok= L('enhanceDo')
 			div#enhance-cost

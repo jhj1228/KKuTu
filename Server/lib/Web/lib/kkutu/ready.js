@@ -1231,15 +1231,22 @@ $(document).ready(function () {
 		if (!showDialog($("#EnhanceDiag"))) return;
 		loadEnhance(drawEnhance);
 	});
+	$("#enhance-aid-rate, #enhance-aid-safe").on('change', function (e) {
+		if (!$data._enhAid) $data._enhAid = { rate: false, safe: false };
+		$data._enhAid[this.id == "enhance-aid-rate" ? 'rate' : 'safe'] = this.checked;
+		drawEnhanceInfo();
+	});
 	$("#enhance-ok").on('click', function (e) {
 		var id = $data._enhSel;
 
+		var aid = $data._enhAid || {};
+
 		if (!id) return;
 		if ($data._gaming) return fail(438);
-		showConfirm(L['enhanceConfirm'], function () {
+		showConfirm(L['enhanceConfirm'] + ((aid.rate || aid.safe) ? "<br>" + L['enhanceAidUsed'] : ""), function () {
 			if ($data._gaming) return fail(438);
 			$("#enhance-ok").prop('disabled', true);
-			$.post("/enhance/" + encodeURIComponent(id), function (res) {
+			$.post("/enhance/" + encodeURIComponent(id), { rate: !!aid.rate, safe: !!aid.safe }, function (res) {
 				var my = $data.users[$data.id];
 
 				if (res.error) {
@@ -1248,8 +1255,8 @@ $(document).ready(function () {
 				}
 				my.money = res.money;
 				$data.enhance.levels[id] = res.level;
+				if (res.box) my.box = $data.box = res.box;
 				if (res.destroyed) {
-					my.box = $data.box = res.box;
 					$data._enhSel = null;
 				}
 				updateMe();

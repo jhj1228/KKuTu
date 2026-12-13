@@ -205,6 +205,14 @@ function isEnhanceable(options) {
 	for (i in options) if (Const.ENHANCE.OPTIONS.includes(i)) return true;
 	return false;
 }
+var ENHANCING = {};
+
+function getAidValue(options, key) {
+	var v = Number((options || {})[key]);
+
+	if (isNaN(v) || v < 0) v = Const.ENHANCE.AID_DEFAULT[key];
+	return Math.min(1, v);
+}
 function hasItem($user, gid) {
 	var bd = ($user.box || {})[gid];
 
@@ -645,58 +653,94 @@ exports.run = function (Server, page) {
 		if (req.session.profile.guest) return res.json({ error: 421 });
 		var uid = req.session.profile.id;
 		var gid = req.params.id;
+		var useRate = req.body.rate == "true";
+		var useSafe = req.body.safe == "true";
+
+		if (ENHANCING[uid] && Date.now() - ENHANCING[uid] < 10000) return res.json({ error: 477 });
+		ENHANCING[uid] = Date.now();
+		var _json = res.json.bind(res);
+		res.json = function (body) {
+			delete ENHANCING[uid];
+			return _json(body);
+		};
 
 		MainDB.kkutu_shop.findOne(['_id', gid]).on(function ($item) {
 			if (!$item) return res.json({ error: 430 });
 			if (!isEnhanceable($item.options)) return res.json({ error: 468 });
 
-			MainDB.users.findOne(['_id', uid]).limit(['money', true], ['box', true], ['equip', true]).on(function ($user) {
-				if (!$user) return res.json({ error: 400 });
-				if (isEquipped($user, gid)) return res.json({ error: 470 });
-				if (!hasItem($user, gid)) return res.json({ error: 430 });
+			MainDB.kkutu_shop.find(['_id', { $in: [Const.ENHANCE.AID_RATE, Const.ENHANCE.AID_SAFE] }]).on(function ($aids) {
+				var aidOpt = {};
 
-				getEnhanceLevels(uid, function (error, levels) {
-					var level = levels[gid] || 0;
-					var cost, success, payQuery;
+				($aids || []).forEach(function (a) { aidOpt[a._id] = a.options || {}; });
 
-					if (error) return res.json({ error: 500 });
-					if (level >= Const.ENHANCE.MAX) return res.json({ error: 469 });
-					cost = Const.ENHANCE.COST[level];
-					if (Number($user.money) < cost) return res.json({ error: 407 });
-					success = Math.random() < Const.ENHANCE.RATE[level];
-					payQuery = "UPDATE users SET money = money - " + cost + " WHERE _id = " + PgEscape.literal(uid) + " AND money >= " + cost + " RETURNING money";
+				MainDB.users.findOne(['_id', uid]).limit(['money', true], ['box', true], ['equip', true]).on(function ($user) {
+					if (!$user) return res.json({ error: 400 });
+					if (!$user.box) $user.box = {};
+					if (isEquipped($user, gid)) return res.json({ error: 470 });
+					if (!hasItem($user, gid)) return res.json({ error: 430 });
 
-					MainDB.users.direct(payQuery, function (payError, $paid) {
-						var money;
+					getEnhanceLevels(uid, function (error, levels) {
+						var level = levels[gid] || 0;
+						var cost, rate, destroyRate, success, payQuery, used = [];
 
-						if (payError) return res.json({ error: 500 });
-						if (!$paid.rowCount) return res.json({ error: 407 });
-						money = Number($paid.rows[0].money);
-						if (!success) {
-							if (level >= Const.ENHANCE.DESTROY_LEVEL && Math.random() < Const.ENHANCE.DESTROY[level]) return destroyItem();
-							JLog.log("[강화 실패] " + gid + " +" + level + " by " + uid);
-							return res.json({ result: 200, success: false, level: level, money: money });
+						if (error) return res.json({ error: 500 });
+						if (level >= Const.ENHANCE.MAX) return res.json({ error: 469 });
+						if (level < Const.ENHANCE.DESTROY_LEVEL) useSafe = false;
+						if (useRate && (!aidOpt[Const.ENHANCE.AID_RATE] || !hasItem($user, Const.ENHANCE.AID_RATE))) return res.json({ error: 476 });
+						if (useSafe && (!aidOpt[Const.ENHANCE.AID_SAFE] || !hasItem($user, Const.ENHANCE.AID_SAFE))) return res.json({ error: 476 });
+						cost = Const.ENHANCE.COST[level];
+						if (Number($user.money) < cost) return res.json({ error: 407 });
+
+						rate = Const.ENHANCE.RATE[level];
+						destroyRate = Const.ENHANCE.DESTROY[level];
+						if (useRate) {
+							rate = Math.min(1, rate + getAidValue(aidOpt[Const.ENHANCE.AID_RATE], 'eRate'));
+							consume($user, Const.ENHANCE.AID_RATE, 1, true);
+							used.push(Const.ENHANCE.AID_RATE);
 						}
-						MainDB.users.direct("INSERT INTO item_enhance (user_id, item_id, level) VALUES (" + PgEscape.literal(uid) + ", " + PgEscape.literal(gid) + ", " + (level + 1) + ") ON CONFLICT (user_id, item_id) DO UPDATE SET level = EXCLUDED.level", function (enhanceError) {
-							if (enhanceError) return res.json({ error: 500 });
-							JLog.log("[강화 성공] " + gid + " +" + (level + 1) + " by " + uid);
-							res.json({ result: 200, success: true, level: level + 1, money: money });
-						}, true);
-					}, true);
+						if (useSafe) {
+							destroyRate *= Math.max(0, 1 - getAidValue(aidOpt[Const.ENHANCE.AID_SAFE], 'eSafe'));
+							consume($user, Const.ENHANCE.AID_SAFE, 1, true);
+							used.push(Const.ENHANCE.AID_SAFE);
+						}
+						success = Math.random() < rate;
+						payQuery = "UPDATE users SET money = money - " + cost
+							+ (used.length ? ", box = " + PgEscape.literal(JSON.stringify($user.box)) + "::json" : "")
+							+ " WHERE _id = " + PgEscape.literal(uid) + " AND money >= " + cost + " RETURNING money";
 
-					function destroyItem() {
-						var refund = Math.floor(Math.max(0, Number($item.cost) || 0) * Const.ENHANCE.REFUND);
+						MainDB.users.direct(payQuery, function (payError, $paid) {
+							var money;
 
-						consume($user, gid, 1, true);
-						MainDB.users.direct("UPDATE users SET money = money + " + refund + ", box = " + PgEscape.literal(JSON.stringify($user.box)) + "::json WHERE _id = " + PgEscape.literal(uid) + " RETURNING money", function (destroyError, $destroyed) {
-							if (destroyError || !$destroyed.rowCount) return res.json({ error: 500 });
-							MainDB.users.direct("DELETE FROM item_enhance WHERE user_id = " + PgEscape.literal(uid) + " AND item_id = " + PgEscape.literal(gid), function (resetError) {
-								if (resetError) return res.json({ error: 500 });
-								JLog.log("[강화 파괴] " + gid + " +" + level + " by " + uid + " (환급 " + refund + ")");
-								res.json({ result: 200, success: false, destroyed: true, refund: refund, level: 0, money: Number($destroyed.rows[0].money), box: $user.box });
+							if (payError) return res.json({ error: 500 });
+							if (!$paid.rowCount) return res.json({ error: 407 });
+							money = Number($paid.rows[0].money);
+							if (used.length) JLog.log("[강화 보조] " + used.join(", ") + " 사용 by " + uid);
+							if (!success) {
+								if (level >= Const.ENHANCE.DESTROY_LEVEL && Math.random() < destroyRate) return destroyItem();
+								JLog.log("[강화 실패] " + gid + " +" + level + " by " + uid);
+								return res.json({ result: 200, success: false, level: level, money: money, box: $user.box });
+							}
+							MainDB.users.direct("INSERT INTO item_enhance (user_id, item_id, level) VALUES (" + PgEscape.literal(uid) + ", " + PgEscape.literal(gid) + ", " + (level + 1) + ") ON CONFLICT (user_id, item_id) DO UPDATE SET level = EXCLUDED.level", function (enhanceError) {
+								if (enhanceError) return res.json({ error: 500 });
+								JLog.log("[강화 성공] " + gid + " +" + (level + 1) + " by " + uid);
+								res.json({ result: 200, success: true, level: level + 1, money: money, box: $user.box });
 							}, true);
 						}, true);
-					}
+
+						function destroyItem() {
+							var refund = Math.floor(Math.max(0, Number($item.cost) || 0) * Const.ENHANCE.REFUND);
+
+							consume($user, gid, 1, true);
+							MainDB.users.direct("UPDATE users SET money = money + " + refund + ", box = " + PgEscape.literal(JSON.stringify($user.box)) + "::json WHERE _id = " + PgEscape.literal(uid) + " RETURNING money", function (destroyError, $destroyed) {
+								if (destroyError || !$destroyed.rowCount) return res.json({ error: 500 });
+								MainDB.users.direct("DELETE FROM item_enhance WHERE user_id = " + PgEscape.literal(uid) + " AND item_id = " + PgEscape.literal(gid), function (resetError) {
+									if (resetError) return res.json({ error: 500 });
+									JLog.log("[강화 파괴] " + gid + " +" + level + " by " + uid + " (환급 " + refund + ")");
+									res.json({ result: 200, success: false, destroyed: true, refund: refund, level: 0, money: Number($destroyed.rows[0].money), box: $user.box });
+								}, true);
+							}, true);
+						}
+					});
 				});
 			});
 		});

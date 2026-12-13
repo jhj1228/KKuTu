@@ -1747,6 +1747,8 @@ function drawMyGoods(avGroup) {
 			} else {
 				requestEquip(id, isLeft);
 			}
+		} else if (item.group == "ENH") {
+			notice(L['enhanceAidHint']);
 		} else if (item.group == "CNS") {
 			showConfirm(L['sureConsume'], function () {
 				$.post("/consume/" + id, function (res) {
@@ -3000,6 +3002,42 @@ function drawEnhance() {
 	});
 	drawEnhanceInfo();
 }
+function getBoxCount(id) {
+	var bd = ($data.box || {})[id];
+
+	if (!bd) return 0;
+	return Number(typeof bd == "object" ? bd.value : bd) || 0;
+}
+function getAidValue(id, key) {
+	var v = Number((($data.shop[id] || {}).options || {})[key]);
+
+	return (isNaN(v) || v < 0) ? 0 : Math.min(1, v);
+}
+function drawEnhanceAids(level) {
+	var cfg = $data.enhance || {};
+	var R = { rate: 0, safe: 0 };
+
+	if (!$data._enhAid) $data._enhAid = { rate: false, safe: false };
+	[['rate', 'enhRate', 'eRate'], ['safe', 'enhSafe', 'eSafe']].forEach(function (a) {
+		var key = a[0], id = a[1];
+		var have = $data.shop[id] ? getBoxCount(id) : 0;
+		var locked = level === null || !have || (key == 'safe' && level < cfg.destroyLevel);
+		var $box = $("#enhance-aid-" + key + "-box");
+		var on;
+
+		if (locked) $data._enhAid[key] = false;
+		on = $data._enhAid[key];
+		$("#enhance-aid-" + key).prop('disabled', locked).prop('checked', on);
+		$box.toggleClass("disabled", locked).toggleClass("checked", on);
+		$("#enhance-aid-" + key + "-count").text(
+			(key == 'safe' && level !== null && level < cfg.destroyLevel && have)
+				? L['enhanceAidSafeOnly'].replace("{V1}", cfg.destroyLevel)
+				: L['enhanceAidHave'] + " " + commify(have)
+		);
+		if (on) R[key] = getAidValue(id, a[2]);
+	});
+	return R;
+}
 function drawEnhanceInfo() {
 	var my = $data.users[$data.id];
 	var id = $data._enhSel;
@@ -3008,12 +3046,13 @@ function drawEnhanceInfo() {
 	var $cost = $("#enhance-cost").removeClass("cf-composable");
 	var $ok = $("#enhance-ok").prop('disabled', true);
 	var cfg = $data.enhance;
-	var obj, level, cost;
+	var obj, level, cost, aid, rate, destroy;
 
 	if (!cfg || !id || !document.getElementById("enhance-" + id)) {
 		$data._enhSel = null;
 		$before.append($("<div>").addClass("comm-empty").html(L['enhanceSelect']));
 		$cost.html("-");
+		drawEnhanceAids(null);
 		return;
 	}
 	obj = iGoods(id);
@@ -3022,12 +3061,16 @@ function drawEnhanceInfo() {
 	if (level >= cfg.max) {
 		$after.append($("<div>").addClass("comm-empty").html(L['enhanceMax']));
 		$cost.html(L['enhanceMax']);
+		drawEnhanceAids(null);
 		return;
 	}
 	appendEnhanceView($after, obj, level + 1);
 	cost = cfg.cost[level];
-	$cost.html(L['enhanceCost'] + " " + commify(cost) + L['ping'] + " / " + L['enhanceRate'] + " " + Math.round(cfg.rate[level] * 100) + "%"
-		+ (level >= cfg.destroyLevel ? " / " + L['enhanceDestroyRate'] + " " + Number(((1 - cfg.rate[level]) * cfg.destroy[level] * 100).toFixed(1)) + "%" : ""));
+	aid = drawEnhanceAids(level);
+	rate = Math.min(1, cfg.rate[level] + aid.rate);
+	destroy = cfg.destroy[level] * (1 - aid.safe);
+	$cost.html(L['enhanceCost'] + " " + commify(cost) + L['ping'] + " / " + L['enhanceRate'] + " " + Math.round(rate * 100) + "%"
+		+ (level >= cfg.destroyLevel ? " / " + L['enhanceDestroyRate'] + " " + Number(((1 - rate) * destroy * 100).toFixed(1)) + "%" : ""));
 	if (my.money >= cost) {
 		$cost.addClass("cf-composable");
 		$ok.prop('disabled', false);
@@ -3061,7 +3104,9 @@ function explainGoods(item, equipped, expire, plain) {
 		var k = i.charAt(0);
 
 		txt = getEnhancedOption(item._id, i, item.options[i], level);
-		if (k == 'g') txt = "+" + (txt * 100).toFixed(1) + "%p";
+		if (i == "eRate") txt = "+" + Math.round(txt * 100) + "%p";
+		else if (i == "eSafe") txt = "-" + Math.round(txt * 100) + "%";
+		else if (k == 'g') txt = "+" + (txt * 100).toFixed(1) + "%p";
 		else if (k == 'h') txt = "+" + (typeof txt == "number" ? Number(txt.toFixed(2)) : txt);
 
 		$opts.append($("<label>").addClass("item-opts-head").html(L['OPTS_' + i]))

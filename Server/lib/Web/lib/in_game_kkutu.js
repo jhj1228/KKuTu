@@ -89,7 +89,6 @@ var _setTimeout = setTimeout;
  * along with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
-// jQuery 1.9의 .animate()는 13ms setInterval로 돌아 화면 갱신과 어긋나 끊겨 보임 → requestAnimationFrame으로 교체
 (function () {
 	var raf = 0;
 
@@ -108,7 +107,6 @@ var _setTimeout = setTimeout;
 	};
 })();
 
-// 게이지 바: 조금씩 줄어드는 건 부드럽게, 리셋처럼 크게 바뀌는 순간(꽉 참·끝남)은 예전처럼 즉시
 (function () {
 	var origWidth = $.fn.width;
 
@@ -451,7 +449,7 @@ $(document).ready(function () {
 
 		$(".dialog-front").removeClass("dialog-front");
 		$pd.addClass("dialog-front");
-		e.preventDefault(); // 드래그 중 글자가 선택되며 끊기는 것 방지
+		e.preventDefault();
 		startDrag($pd, e.pageX, e.pageY);
 	}).on('mouseup', function (e) {
 		stopDrag();
@@ -532,7 +530,6 @@ $(document).ready(function () {
 	$(window).on('beforeunload', function (e) {
 		if ($data.room) return L['sureExit'];
 	});
-	// 다이얼로그 드래그: 화면 갱신 주기(requestAnimationFrame)에 맞춰 한 번만 위치를 옮겨 부드럽게
 	function startDrag($diag, sx, sy) {
 		var pos = $diag.position();
 		var el = $diag[0];
@@ -1307,15 +1304,22 @@ $(document).ready(function () {
 		if (!showDialog($("#EnhanceDiag"))) return;
 		loadEnhance(drawEnhance);
 	});
+	$("#enhance-aid-rate, #enhance-aid-safe").on('change', function (e) {
+		if (!$data._enhAid) $data._enhAid = { rate: false, safe: false };
+		$data._enhAid[this.id == "enhance-aid-rate" ? 'rate' : 'safe'] = this.checked;
+		drawEnhanceInfo();
+	});
 	$("#enhance-ok").on('click', function (e) {
 		var id = $data._enhSel;
 
+		var aid = $data._enhAid || {};
+
 		if (!id) return;
 		if ($data._gaming) return fail(438);
-		showConfirm(L['enhanceConfirm'], function () {
+		showConfirm(L['enhanceConfirm'] + ((aid.rate || aid.safe) ? "<br>" + L['enhanceAidUsed'] : ""), function () {
 			if ($data._gaming) return fail(438);
 			$("#enhance-ok").prop('disabled', true);
-			$.post("/enhance/" + encodeURIComponent(id), function (res) {
+			$.post("/enhance/" + encodeURIComponent(id), { rate: !!aid.rate, safe: !!aid.safe }, function (res) {
 				var my = $data.users[$data.id];
 
 				if (res.error) {
@@ -1324,8 +1328,8 @@ $(document).ready(function () {
 				}
 				my.money = res.money;
 				$data.enhance.levels[id] = res.level;
+				if (res.box) my.box = $data.box = res.box;
 				if (res.destroyed) {
-					my.box = $data.box = res.box;
 					$data._enhSel = null;
 				}
 				updateMe();
@@ -5834,6 +5838,8 @@ function drawMyGoods(avGroup) {
 			} else {
 				requestEquip(id, isLeft);
 			}
+		} else if (item.group == "ENH") {
+			notice(L['enhanceAidHint']);
 		} else if (item.group == "CNS") {
 			showConfirm(L['sureConsume'], function () {
 				$.post("/consume/" + id, function (res) {
@@ -7087,6 +7093,44 @@ function drawEnhance() {
 	});
 	drawEnhanceInfo();
 }
+// 보유 개수 (기간제 {value}와 일반 숫자 둘 다)
+function getBoxCount(id) {
+	var bd = ($data.box || {})[id];
+
+	if (!bd) return 0;
+	return Number(typeof bd == "object" ? bd.value : bd) || 0;
+}
+function getAidValue(id, key) {
+	var v = Number((($data.shop[id] || {}).options || {})[key]);
+
+	return (isNaN(v) || v < 0) ? 0 : Math.min(1, v);
+}
+// 강화 보조 아이템 체크박스 상태를 그리고, 이번 강화에 적용될 효과를 돌려줌 (level이 null이면 선택 불가 상태)
+function drawEnhanceAids(level) {
+	var cfg = $data.enhance || {};
+	var R = { rate: 0, safe: 0 };
+
+	if (!$data._enhAid) $data._enhAid = { rate: false, safe: false };
+	[['rate', 'enhRate', 'eRate'], ['safe', 'enhSafe', 'eSafe']].forEach(function (a) {
+		var key = a[0], id = a[1];
+		var have = $data.shop[id] ? getBoxCount(id) : 0;
+		var locked = level === null || !have || (key == 'safe' && level < cfg.destroyLevel);
+		var $box = $("#enhance-aid-" + key + "-box");
+		var on;
+
+		if (locked) $data._enhAid[key] = false;
+		on = $data._enhAid[key];
+		$("#enhance-aid-" + key).prop('disabled', locked).prop('checked', on);
+		$box.toggleClass("disabled", locked).toggleClass("checked", on);
+		$("#enhance-aid-" + key + "-count").text(
+			(key == 'safe' && level !== null && level < cfg.destroyLevel && have)
+				? L['enhanceAidSafeOnly'].replace("{V1}", cfg.destroyLevel)
+				: L['enhanceAidHave'] + " " + commify(have)
+		);
+		if (on) R[key] = getAidValue(id, a[2]);
+	});
+	return R;
+}
 function drawEnhanceInfo() {
 	var my = $data.users[$data.id];
 	var id = $data._enhSel;
@@ -7095,12 +7139,13 @@ function drawEnhanceInfo() {
 	var $cost = $("#enhance-cost").removeClass("cf-composable");
 	var $ok = $("#enhance-ok").prop('disabled', true);
 	var cfg = $data.enhance;
-	var obj, level, cost;
+	var obj, level, cost, aid, rate, destroy;
 
 	if (!cfg || !id || !document.getElementById("enhance-" + id)) {
 		$data._enhSel = null;
 		$before.append($("<div>").addClass("comm-empty").html(L['enhanceSelect']));
 		$cost.html("-");
+		drawEnhanceAids(null);
 		return;
 	}
 	obj = iGoods(id);
@@ -7109,12 +7154,16 @@ function drawEnhanceInfo() {
 	if (level >= cfg.max) {
 		$after.append($("<div>").addClass("comm-empty").html(L['enhanceMax']));
 		$cost.html(L['enhanceMax']);
+		drawEnhanceAids(null);
 		return;
 	}
 	appendEnhanceView($after, obj, level + 1);
 	cost = cfg.cost[level];
-	$cost.html(L['enhanceCost'] + " " + commify(cost) + L['ping'] + " / " + L['enhanceRate'] + " " + Math.round(cfg.rate[level] * 100) + "%"
-		+ (level >= cfg.destroyLevel ? " / " + L['enhanceDestroyRate'] + " " + Number(((1 - cfg.rate[level]) * cfg.destroy[level] * 100).toFixed(1)) + "%" : ""));
+	aid = drawEnhanceAids(level);
+	rate = Math.min(1, cfg.rate[level] + aid.rate);
+	destroy = cfg.destroy[level] * (1 - aid.safe);
+	$cost.html(L['enhanceCost'] + " " + commify(cost) + L['ping'] + " / " + L['enhanceRate'] + " " + Math.round(rate * 100) + "%"
+		+ (level >= cfg.destroyLevel ? " / " + L['enhanceDestroyRate'] + " " + Number(((1 - rate) * destroy * 100).toFixed(1)) + "%" : ""));
 	if (my.money >= cost) {
 		$cost.addClass("cf-composable");
 		$ok.prop('disabled', false);
@@ -7148,7 +7197,9 @@ function explainGoods(item, equipped, expire, plain) {
 		var k = i.charAt(0);
 
 		txt = getEnhancedOption(item._id, i, item.options[i], level);
-		if (k == 'g') txt = "+" + (txt * 100).toFixed(1) + "%p";
+		if (i == "eRate") txt = "+" + Math.round(txt * 100) + "%p";
+		else if (i == "eSafe") txt = "-" + Math.round(txt * 100) + "%";
+		else if (k == 'g') txt = "+" + (txt * 100).toFixed(1) + "%p";
 		else if (k == 'h') txt = "+" + (typeof txt == "number" ? Number(txt.toFixed(2)) : txt);
 
 		$opts.append($("<label>").addClass("item-opts-head").html(L['OPTS_' + i]))
