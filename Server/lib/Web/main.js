@@ -32,6 +32,7 @@ var DB = require("./db");
 var JLog = require("../sub/jjlog");
 var WebInit = require("../sub/webinit");
 var GLOBAL = require("../sub/global.json");
+var WebAuth = require("../sub/webauth");
 var Secure = require('../sub/secure');
 //볕뉘 수정
 var passport = require('passport');
@@ -239,7 +240,7 @@ function GameClient(id, url) {
 	var my = this;
 
 	my.id = id;
-	my.socket = new WS(url, { perMessageDeflate: false, rejectUnauthorized: false });
+	my.socket = new WS(url, { perMessageDeflate: false, rejectUnauthorized: false, headers: WebAuth.headers() });
 
 	my.send = function (type, data) {
 		if (!data) data = {};

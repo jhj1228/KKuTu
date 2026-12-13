@@ -24,6 +24,7 @@ var HTTPS_Server;
 // var Heapdump = require("heapdump");
 var KKuTu = require('./kkutu');
 var GLOBAL = require("../sub/global.json");
+var WebAuth = require("../sub/webauth");
 var Const = require("../const");
 var JLog = require('../sub/jjlog');
 var Secure = require('../sub/secure');
@@ -512,8 +513,7 @@ exports.init = function (_SID, _CHAN) {
 			socket.on('error', function (err) {
 				JLog.warn("ws #" + key + "에서 오류 발생: " + err.toString());
 			});
-			// 웹 서버
-			if (info.headers.host.startsWith(GLOBAL.GAME_SERVER_HOST + ":")) {
+			if (WebAuth.verify(info.headers)) {
 				if (WDIC[key]) WDIC[key].socket.close();
 				WDIC[key] = new KKuTu.WebServer(socket);
 				JLog.info(`새 웹 서버 #${key}`);
