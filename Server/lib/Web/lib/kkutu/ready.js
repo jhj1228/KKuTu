@@ -1259,6 +1259,7 @@ $(document).ready(function () {
 				if (res.destroyed) {
 					$data._enhSel = null;
 				}
+				if (res.box && $("#DressDiag").is(":visible")) drawMyGoods($data._avGroup === undefined ? true : $data._avGroup);
 				updateMe();
 				send('refresh');
 				drawEnhance();
