@@ -264,3 +264,35 @@ function getAnswer(theme, nomean) {
 	});
 	return R;
 }
+
+exports.maskChat = function (text) {
+	var my = this;
+
+	if (!my.game.primary || !my.game.answer) return text;
+	return maskText(text, my.game.answer._id);
+};
+function maskText(text, answer) {
+	if (!answer || answer.length === 0) return text;
+
+	var mask = new Array(text.length).fill(false);
+	var found = false;
+	var lowerAns = answer.toLowerCase();
+	var lowerText = text.toLowerCase();
+
+	for (var i = 0; i < text.length; i++) {
+		for (var len = 2; i + len <= text.length; len++) {
+			var sub = lowerText.substr(i, len);
+			if (lowerAns.includes(sub)) {
+				for (var k = 0; k < len; k++) mask[i + k] = true;
+				found = true;
+			}
+		}
+	}
+
+	if (!found) return text;
+	var censored = "";
+	for (var j = 0; j < text.length; j++) {
+		censored += mask[j] ? "○" : text[j];
+	}
+	return censored;
+}

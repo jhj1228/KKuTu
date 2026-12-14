@@ -206,6 +206,13 @@ function snapshotSync(data, money) {
 function numSql(expr) {
 	return "COALESCE((" + expr + ")::numeric, 0)";
 }
+function maskRoomChat(room, msg) {
+	var rule;
+
+	if (!room || !room.gaming || !room.rule || typeof msg != 'string') return msg;
+	if (!(rule = Rule[room.rule.rule]) || !rule.maskChat) return msg;
+	return rule.maskChat.call(room, msg);
+}
 exports.removeShopItem = function (id) {
 	var i, o, part;
 
@@ -454,6 +461,7 @@ exports.Client = function (socket, profile, sid) {
 			my.lastMsgTime = now;
 		}
 
+		if (!code) msg = maskRoomChat(my.subPlace ? my.pracRoom : ROOM[my.place], msg);
 		my.publish('chat', { value: msg, notice: code ? true : false, code: code });
 	};
 	my.checkExpire = function () {

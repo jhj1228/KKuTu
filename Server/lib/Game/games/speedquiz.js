@@ -269,11 +269,7 @@ exports.submit = function (client, text) {
 			giveup: true
 		}, true);
 	} else {
-		if (my.game.primary > 0) {
-			client.chat(maskText(text, my.game.answer));
-		} else {
-			client.chat(text);
-		}
+		client.chat(text);
 	}
 	if (play) if (my.game.primary + my.game.giveup.length >= my.game.seq.length) {
 		clearTimeout(my.game.hintTimer);
@@ -482,6 +478,13 @@ function checkAnswer(input, answer, topic) {
 
 	return input === answer;
 }
+
+exports.maskChat = function (text) {
+	var my = this;
+
+	if (!my.game.primary) return text;
+	return maskText(text, my.game.answer);
+};
 function maskText(text, answer) {
 	if (!answer || answer.length === 0) return text;
 
@@ -499,4 +502,11 @@ function maskText(text, answer) {
 			}
 		}
 	}
+
+	if (!found) return text;
+	var censored = "";
+	for (var j = 0; j < text.length; j++) {
+		censored += mask[j] ? "○" : text[j];
+	}
+	return censored;
 }
