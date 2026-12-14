@@ -3447,7 +3447,8 @@ $lib.PictureQuiz.turnGoing = function () {
             if (bgm && bgm.audio && isFinite(bgm.audio.duration) && bgm.audio.duration > 0) {
                 bRate = bgm.audio.currentTime / bgm.audio.duration;
             }
-            if (bgm && bgm.audio && bgm.audio.paused) stopBGM();
+            if (!bgm) {
+            } else if (bgm.audio && bgm.audio.paused) stopBGM();
             else playBGM('jaqwiF');
             if (isFinite(bRate) && $data.bgm && $data.bgm.audio) {
                 $data.bgm.audio.currentTime = $data.bgm.audio.duration * bRate;
@@ -3470,6 +3471,7 @@ $lib.PictureQuiz.turnEnd = function (id, data) {
     } else if (data.answer) {
         $stage.game.here.hide();
         $stage.game.display.html($("<label>").css('color', "#FFFF44").html(data.answer));
+        clearInterval($data._tTime);
         stopBGM();
         playSound('horr');
     } else {
