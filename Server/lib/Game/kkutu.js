@@ -1455,9 +1455,13 @@ exports.Room = function (room, channel) {
 		delete my._teams;
 	};
 	my.roundReady = function () {
+		var R;
+
 		if (!my.gaming) return;
 
-		return my.route("roundReady");
+		R = my.route("roundReady");
+		if (my.gaming && !my.practice) my.export();
+		return R;
 	};
 	my.interrupt = function () {
 		clearTimeout(my.game._rrt);

@@ -5573,7 +5573,7 @@ function roomListBar(o) {
 		.append($("<div>").addClass("rooms-limit").html(o.players.length + " / " + o.limit))
 		.append($("<div>").width(270)
 			.append($mode = $("<div>").addClass("rooms-mode").html(opts.join(" / ").toString()))
-			.append($("<div>").addClass("rooms-round").html(L['rounds'] + " " + o.round))
+			.append($("<div>").addClass("rooms-round").html(L['rounds'] + " " + ((o.gaming && o.game && o.game.round > 0) ? Math.min(o.game.round, o.round) + " / " + o.round : o.round)))
 			.append($("<div>").addClass("rooms-time").html(o.time + L['SECOND']))
 		)
 		.append($("<div>").addClass("rooms-lock").html(o.password ? "<i class='fa fa-lock'></i>" : "<i class='fa fa-unlock'></i>"))
