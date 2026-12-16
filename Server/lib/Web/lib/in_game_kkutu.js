@@ -5137,8 +5137,11 @@ function processRoom(data) {
 		if (data.room.players.indexOf($data.id) == -1) {
 			if ($data.room) if ($data.room.gaming) {
 				stopAllSounds();
+				clearGame();
+				clearBoard();
 				$data.practicing = false;
 				$data._gaming = false;
+				$data._spectate = false;
 				$stage.box.room.height(360);
 				playBGM('lobby');
 			}
@@ -5181,9 +5184,11 @@ function processRoom(data) {
 			$data.place = $data.room.id;
 			$data.master = $data.room.master == $data.id;
 			if (data.spec && data.target == $data.id) {
-				if (!$data._spectate) {
-					$data._spectate = true;
-				}
+				$data._spectate = true;
+				$data._gaming = true;
+				$data.resulting = false;
+				stopAllSounds();
+				clearGame();
 				clearBoard();
 				drawRound();
 				if (data.boards) {
