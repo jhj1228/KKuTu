@@ -111,6 +111,35 @@ function broadcastPictureQuiz(place, data, excludeId) {
 	}
 }
 
+function isRoomAlive(room) {
+	return room.players.some(function (id) {
+		return typeof id != 'object' && DIC[id] && DIC[id].place == room.id;
+	});
+}
+
+setInterval(function () {
+	var id, room, ids = [];
+
+	for (id in ROOM) {
+		room = ROOM[id];
+		if (room.practice) continue;
+		if (isRoomAlive(room)) {
+			delete room._ghost;
+		} else if (!room._ghost) {
+			room._ghost = true;
+		} else {
+			room.interrupt();
+			room.gaming = false;
+			room.game = {};
+			delete ROOM[id];
+			JLog.warn(`유령 방 ${id} 정리`);
+			continue;
+		}
+		ids.push(id);
+	}
+	process.send({ type: "room-alive", channel: CHAN, ids: ids });
+}, 30000);
+
 JLog.info(`<< 끄투 서버:${Server.options.port} >>`);
 
 process.on('uncaughtException', function (err) {

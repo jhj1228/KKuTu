@@ -867,16 +867,14 @@ $(document).ready(function () {
 	});
 	$stage.menu.exit.on('click', function (e) {
 		if ($data.room.gaming) {
-			if ($data.room.opts.noleave && $data.room.players.indexOf($data.id) !== -1) {
-				if (!$data.admin) {
-					return showAlert(L['AlertNoleave']);
-				}
+			if (isGamePlayer()) {
+				$data._exitReserved = !$data._exitReserved;
+				notice(L[$data._exitReserved ? 'exitReserved' : 'exitReserveCanceled']);
+				updateExitButton();
+				return;
 			}
-
-			showConfirm(L['sureExit'], function () {
-				clearGame();
-				send('leave');
-			});
+			clearGame();
+			send('leave');
 			return;
 		}
 		send('leave');

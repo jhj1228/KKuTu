@@ -940,16 +940,14 @@ $(document).ready(function () {
 	});
 	$stage.menu.exit.on('click', function (e) {
 		if ($data.room.gaming) {
-			if ($data.room.opts.noleave && $data.room.players.indexOf($data.id) !== -1) {
-				if (!$data.admin) {
-					return showAlert(L['AlertNoleave']);
-				}
+			if (isGamePlayer()) {
+				$data._exitReserved = !$data._exitReserved;
+				notice(L[$data._exitReserved ? 'exitReserved' : 'exitReserveCanceled']);
+				updateExitButton();
+				return;
 			}
-
-			showConfirm(L['sureExit'], function () {
-				clearGame();
-				send('leave');
-			});
+			clearGame();
+			send('leave');
 			return;
 		}
 		send('leave');
@@ -4762,6 +4760,7 @@ function onMessage(data) {
 			}*/
 			$data._resultRank = data.ranks;
 			roundEnd(data.result, data.data);
+			doReservedExit();
 			break;
 		case 'kickVote':
 			$data._kickTarget = $data.users[data.target];
@@ -5152,6 +5151,9 @@ function processRoom(data) {
 			$stage.menu.ready.removeClass("toggled");
 			$data.room = null;
 			$data.resulting = false;
+			$data._exitReserved = false;
+			clearTimeout($data._exitTimer);
+			delete $data._exitTimer;
 			$data._players = null;
 			$data._master = null;
 			$data.place = 0;
@@ -5360,6 +5362,10 @@ function checkRoom(modify) {
 				$data.resulting = true;
 			}
 			clearInterval($data._tTime);
+			if ($data._exitReserved) {
+				clearTimeout($data._exitTimer);
+				$data._exitTimer = setTimeout(doReservedExit, 5000);
+			}
 		}
 	}
 	if ($data._master != $data.room.master) {
@@ -5369,6 +5375,30 @@ function checkRoom(modify) {
 	$data._players = $data.room.players.toString();
 	$data._master = $data.room.master;
 	$data._gaming = $data.room.gaming;
+	updateExitButton();
+}
+function isGamePlayer() {
+	var seq;
+
+	if (!$data.room || !$data.room.gaming || $data.room.practice || $data.practicing) return false;
+	seq = $data.room.game && $data.room.game.seq;
+	return !!seq && seq.indexOf($data.id) != -1;
+}
+function updateExitButton() {
+	var $btn = $stage.menu.exit;
+
+	if (!$data._exitLabel) $data._exitLabel = $btn.html();
+	if (isGamePlayer()) $btn.html("<i class='fa fa-sign-out'></i>&nbsp;" + L[$data._exitReserved ? 'exitReserveCancel' : 'exitReserve']);
+	else $btn.html($data._exitLabel);
+	$btn.toggleClass("toggled", !!$data._exitReserved);
+}
+function doReservedExit() {
+	clearTimeout($data._exitTimer);
+	delete $data._exitTimer;
+	if (!$data._exitReserved) return;
+	$data._exitReserved = false;
+	updateExitButton();
+	if ($data.place) send('leave');
 }
 function updateMe() {
 	var my = $data.users[$data.id];

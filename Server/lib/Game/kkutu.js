@@ -1174,7 +1174,7 @@ exports.Room = function (room, channel) {
 			return client.sendError(409);
 		}
 
-		if (my.gaming && !client.admin && !my.practice && !my.isPractice) {
+		if (my.gaming && !client.admin && !my.practice && !my.isPractice && my.game.seq && my.game.seq.indexOf(client.id) != -1) {
 			var hasRobots = false;
 			var hasHuman = false;
 			for (var i in my.players) {

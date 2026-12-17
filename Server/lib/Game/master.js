@@ -476,6 +476,17 @@ Cluster.on('message', function (worker, msg) {
 		case "room-invalid":
 			delete ROOM[msg.room.id];
 			break;
+		case "room-alive":
+			if (!Array.isArray(msg.ids)) break;
+			for (var i in ROOM) {
+				if (ROOM[i].channel != msg.channel) continue;
+				if (msg.ids.indexOf(String(i)) != -1) continue;
+				temp = ROOM[i].id;
+				delete ROOM[i];
+				JLog.warn(`유령 방 ${temp} 목록에서 제거`);
+				KKuTu.publish('room', { room: { id: temp, players: [] } });
+			}
+			break;
 		case "report":
 			handleReport(msg.id, msg.msg || {});
 			break;
