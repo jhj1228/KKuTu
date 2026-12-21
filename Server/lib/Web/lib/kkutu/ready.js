@@ -110,7 +110,6 @@ $(document).ready(function () {
 			setting: $("#SettingBtn"),
 			community: $("#CommunityBtn"),
 			blacklist: $("#BlacklistBtn"),
-			mailbox: $("#MailboxBtn"),
 			newRoom: $("#NewRoomBtn"),
 			setRoom: $("#SetRoomBtn"),
 			quickRoom: $("#QuickRoomBtn"),
@@ -136,14 +135,11 @@ $(document).ready(function () {
 			community: $("#CommunityDiag"),
 			commFriends: $("#comm-friends"),
 			commRequests: $("#comm-requests"),
+			commRequestOpen: $("#comm-request-open"),
+			commFriendAdd: $("#comm-friend-add"),
+			friendRequest: $("#FriendRequestDiag"),
+			blacklist: $("#BlacklistDiag"),
 			blacklistItems: $("#blacklist-items"),
-			mailboxItems: $("#mailbox-items"),
-			mailboxClaimAll: $("#mailbox-claim-all"),
-			mailboxDetail: $("#MailboxDetailDiag"),
-			mailboxDetailTitle: $("#mailbox-detail-title"),
-			mailboxDetailContent: $("#mailbox-detail-content"),
-			mailboxDetailReward: $("#mailbox-detail-reward"),
-			mailboxClaim: $("#mailbox-claim"),
 			room: $("#RoomDiag"),
 			roomOK: $("#room-ok"),
 			quick: $("#QuickDiag"),
@@ -528,120 +524,28 @@ $(document).ready(function () {
 		showDialog($stage.dialog.setting);
 	});
 	$stage.menu.community.on('click', function (e) {
-		openCommunity('friends');
+		if ($data.guest) return fail(451);
+		showDialog($stage.dialog.community);
 	});
 	$stage.menu.blacklist.on('click', function (e) {
-		openCommunity('blacklist');
+		showBlacklist();
+		showDialog($stage.dialog.blacklist);
 	});
-	$stage.menu.mailbox.on('click', function (e) {
-		openCommunity('mailbox');
+	$stage.dialog.commRequestOpen.on('click', function (e) {
+		showDialog($stage.dialog.friendRequest);
 	});
-	$("#CommunityDiag .comm-tab").on('click', function (e) {
-		selectCommTab($(e.currentTarget).attr('data-tab'));
-	});
-	function openCommunity(tab) {
-		var $d = $stage.dialog.community;
+	$stage.dialog.commFriendAdd.on('click', function (e) {
+		showPrompt(L['friendAddNotice'], function (name) {
+			var id;
 
-		if ($d.is(':visible') && $data._commTab == tab) return $d.hide();
-		if (!selectCommTab(tab)) return;
-		showDialog($d, true);
-	}
-	function selectCommTab(tab) {
-		if ($data.guest && tab != 'blacklist') {
-			fail(tab == 'mailbox' ? 467 : 451);
-			return false;
-		}
-		$data._commTab = tab;
-		$("#CommunityDiag .comm-tab").removeClass('selected').filter("[data-tab='" + tab + "']").addClass('selected');
-		$("#CommunityDiag .comm-panel").removeClass('selected').filter("#comm-panel-" + tab).addClass('selected');
-		if (tab == 'blacklist') {
-			showBlacklist();
-		} else if (tab == 'mailbox') {
-			$stage.dialog.mailboxClaimAll.prop('disabled', true);
-			loadMailbox();
-		}
-		return true;
-	}
-	$stage.dialog.mailboxClaimAll.on('click', function (e) {
-		claimMailboxItems($data._mailboxItems.map(function (item) { return item.id; }), true);
-	});
-	$stage.dialog.mailboxClaim.on('click', function (e) {
-		if (!$data._mailboxItem) return;
-		claimMailboxItems([$data._mailboxItem.id], true);
-	});
-	function claimMailboxItems(ids, playSuccessSound) {
-		var index = 0;
-
-		if (!ids.length) return;
-		$stage.dialog.mailboxClaimAll.prop('disabled', true);
-		$stage.dialog.mailboxClaim.prop('disabled', true);
-		function claimNext() {
-			if (index >= ids.length) {
-				$stage.dialog.mailboxDetail.hide();
-				if (playSuccessSound) playSound('success');
-				send('refresh');
-				showAlert(L['mailboxClaimed']);
-				return loadMailbox();
-			}
-			$.post('/mailbox/claim', { id: ids[index++] }, function (res) {
-				if (res.error) {
-					if (res.error === 430) return claimNext();
-					fail(res.error);
-					return loadMailbox();
-				}
-				$data.users[$data.id].money = res.money;
-				$data.users[$data.id].box = res.box;
-				updateMe();
-				claimNext();
-			});
-		}
-		claimNext();
-	}
-	function loadMailbox() {
-		$.get('/mailbox', function (res) {
-			if (res.error) return fail(res.error);
-
-			$stage.dialog.mailboxItems.empty();
-			$data._mailboxItems = res.items;
-			if (res.items.length) {
-				res.items.forEach(appendMailboxItem);
-				$stage.dialog.mailboxClaimAll.prop('disabled', false);
-			} else {
-				$stage.dialog.mailboxItems.append($('<div>').addClass('comm-empty').text(L['mailboxEmpty']));
-				$stage.dialog.mailboxClaimAll.prop('disabled', true);
-			}
+			if (!name || !(name = name.trim())) return;
+			id = $data.users[name] ? name : findOnlineUserIdByName(name);
+			if (!id) return showAlert(L['error_450'] + escapeHtml(name));
+			if (id == $data.id) return fail(492);
+			if ($data.friends && $data.friends[id]) return fail(493);
+			send('friendAdd', { target: id }, true);
 		});
-	}
-	function appendMailboxItem(item) {
-		var detail = getMailboxItemDetail(item);
-		var $item = $('<div>').addClass('mailbox-item')
-			.append($('<div>').addClass('mailbox-item-title').text(detail.title))
-			.append($('<div>').addClass('mailbox-item-summary').text(detail.summary));
-
-		$item.on('click', function (e) {
-			$data._mailboxItem = item;
-			$stage.dialog.mailboxDetailTitle.text(detail.title);
-			$stage.dialog.mailboxDetailContent.text(detail.content);
-			$stage.dialog.mailboxDetailReward.text(detail.summary);
-			$stage.dialog.mailboxClaim.prop('disabled', false);
-			showDialog($stage.dialog.mailboxDetail);
-		});
-		$stage.dialog.mailboxItems.append($item);
-	}
-	function getMailboxItemDetail(item) {
-		var summary = item.money ? item.money + L['ping'] : L['mailboxDictionaryPage'] + ' ' + item.dictPage + L['mailboxItemUnit'];
-
-		switch (item.type) {
-			case 'okg':
-				return { title: L['mailboxOkgReward'], summary: summary, content: L['mailboxOkgContent'] };
-			case 'level':
-				return { title: L['mailboxLevelReward'], summary: summary, content: L['LEVEL'] + ' ' + item.level + L['mailboxLevelContent'] };
-			case 'play':
-				return { title: L['mailboxPlayReward'], summary: summary, content: L['mailboxPlayContent'] };
-			default:
-				return { title: L['attendanceReward'], summary: summary, content: L['mailboxAttendanceContent'] };
-		}
-	}
+	});
 	function prepareRoomTitle(current) {
 		var $guest = $("#room-title-guest");
 

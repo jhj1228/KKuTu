@@ -434,11 +434,6 @@ function onMessage(data) {
 			if (location.hash[1]) tryJoin(location.hash.slice(1));
 			updateUI(undefined, true);
 			welcome();
-			if (!$data.guest) {
-				$.get('/mailbox', function (res) {
-					if (!res.error && res.items && res.items.length) notice(L['notreadmail']);
-				});
-			}
 			if (data.caj) checkAge();
 			if (!$data.guest) loadEnhance();
 			if (!$data.guest) checkNicknameSetup();
@@ -4115,7 +4110,10 @@ function showBlacklist() {
 
 			var $menu = $("<div>").addClass("blacklist-menu")
 				.append($("<i>").addClass("fa fa-remove").on('click', function () {
-					var targetName = $(this).closest(".blacklist-item").find(".blacklist-name").text();
+					var $item = $(this).closest(".blacklist-item");
+					var targetName = $item.find(".blacklist-name").text();
+					var name = $item.data('name');
+
 					showConfirm(targetName + L['blacklistRemoveConfirm'], function () {
 						delete $data._shut[name];
 						localStorage.setItem('_shut', JSON.stringify($data._shut));
@@ -4125,7 +4123,7 @@ function showBlacklist() {
 				}));
 
 			$items.append(
-				$("<div>").addClass("blacklist-item")
+				$("<div>").addClass("blacklist-item").data('name', name)
 					.append($("<div>").addClass("blacklist-name ellipse").text(displayName))
 					.append($menu)
 			);

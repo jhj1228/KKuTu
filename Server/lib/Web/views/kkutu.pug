@@ -303,6 +303,7 @@ block Middle
 		button#HelpBtn.tiny-menu.for-lobby.for-master.for-normal.for-gaming(style='display: none; background-color: #BBBBBB;')!= L('help')
 		button#SettingBtn.tiny-menu.for-lobby.for-master.for-normal.for-gaming(style='display: none; background-color: #CCCCCC;')!= L('settings')
 		button#CommunityBtn.tiny-menu.for-lobby.for-master.for-normal.for-gaming(style='display: none; background-color: #DAA9FF;')!= L('community')
+		button#BlacklistBtn.tiny-menu.for-lobby.for-master.for-normal.for-gaming(style='display: none; background-color: #FFB6C1;')!= L('blacklist')
 		button#SpectateBtn.for-master.for-normal(style='display: none; background-color: #D19DFF;')!= L('spectate')
 		button#SetRoomBtn.for-master(style='display: none; background-color: #B0D2F3;')!= L('settingRoom')
 		button#NewRoomBtn.for-lobby(style='display: none; background-color: #8EC0F3;')!= L('createRoom')
@@ -359,47 +360,32 @@ block Middle
 		div.dialog-bar.tail-button
 			button#setting-ok= L('save')
 			button#setting-reset= L('initialize')
-	+Dialog('CommunityDiag', 320, 400, L('communityTitle'))
-		div.dialog-bar.comm-tabs
-			button.comm-tab.selected(data-tab='friends')
-				| #{L('communityText')}
-				span.comm-count#comm-count-friends
-			button.comm-tab(data-tab='blacklist')
-				| #{L('blacklistText')}
-				span.comm-count#comm-count-blacklist
-			button.comm-tab(data-tab='requests')
-				| #{L('friendRequest')}
-				span.comm-count#comm-count-requests
-			button.comm-tab(data-tab='mailbox')= L('mailboxText')
-		div.dialog-bar.comm-panel.selected#comm-panel-friends
+	+Dialog('CommunityDiag', 320, 400, L('communityText') + "<span class='comm-count' id='comm-count-friends'></span>")
+		div.dialog-bar.comm-panel
 			div.comm-head
 				div.cfi-status #
 				div.cfi-name= L('commNickname')
 				div.cfi-memo= L('commMemo')
 				div.cfi-menu= L('commSetting')
 			div#comm-friends
-		div.dialog-bar.comm-panel#comm-panel-blacklist
-			div.comm-head
-				div.blacklist-name= L('commNickname')
-				div.blacklist-menu= L('commSetting')
-			div#blacklist-items
-		div.dialog-bar.comm-panel#comm-panel-requests
+		div.dialog-bar.tail-button
+			button#comm-request-open
+				| #{L('friendRequest')}
+				span.comm-count#comm-count-requests
+	+Dialog('FriendRequestDiag', 320, 400, L('friendRequest'))
+		div.dialog-bar.comm-panel
 			div.comm-head
 				div.cfr-name= L('commNickname')
 				div.cfr-menu= L('commSetting')
 			div#comm-requests
-		div.dialog-bar.comm-panel#comm-panel-mailbox
-			div#mailbox-items
-			div.dialog-bar.tail-button
-				button#mailbox-claim-all= L('mailboxClaimAll')
-	+Dialog('MailboxDetailDiag', 300, 235, L('mailboxText'))
-		div.dialog-bar
-			h4.dialog-bar-value#mailbox-detail-title(style='width: 100%; font-weight: bold;')
-		div.dialog-bar.mailbox-detail-box
-			div#mailbox-detail-content
-			div#mailbox-detail-reward
 		div.dialog-bar.tail-button
-			button#mailbox-claim= L('mailboxClaim')
+			button#comm-friend-add= L('friendAdd')
+	+Dialog('BlacklistDiag', 320, 370, L('blacklistText') + "<span class='comm-count' id='comm-count-blacklist'></span>")
+		div.dialog-bar.comm-panel
+			div.comm-head
+				div.blacklist-name= L('commNickname')
+				div.blacklist-menu= L('commSetting')
+			div#blacklist-items
 	+Dialog('LeaderboardDiag', 340, 450, L('leaderboard'))
 		div.dialog-bar(style='height: 350px;'): table#ranking(style='text-align: center;')
 			thead(style='font-weight: bold; background-color: #DDDDDD;'): tr

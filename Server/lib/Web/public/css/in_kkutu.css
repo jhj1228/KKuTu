@@ -868,14 +868,14 @@ iframe {
 	flex-wrap: nowrap;
 }
 
-:is(#setting-ok, #mailbox-claim-all, #mailbox-claim, #quick-ok, #room-ok, #injpick-ok, #speedquizpick-ok, #practice-ok, #result-ok, #dict-search, #room-info-join, #purchase-ok, #replay-view, #dress-ok, #wardrobe-save, #cf-compose, #obtain-ok, #alert-ok, #kick-vote-yes, #nickname-setup-ok, #enhance-ok, #report-ok),
-.tail-button :is(#setting-ok, #mailbox-claim-all, #mailbox-claim, #quick-ok, #room-ok, #injpick-ok, #speedquizpick-ok, #practice-ok, #result-ok, #dict-search, #room-info-join, #purchase-ok, #replay-view, #dress-ok, #wardrobe-save, #cf-compose, #obtain-ok, #alert-ok, #kick-vote-yes, #nickname-setup-ok, #enhance-ok, #report-ok) {
+:is(#setting-ok, #comm-friend-add, #comm-request-open, #quick-ok, #room-ok, #injpick-ok, #speedquizpick-ok, #practice-ok, #result-ok, #dict-search, #room-info-join, #purchase-ok, #replay-view, #dress-ok, #wardrobe-save, #cf-compose, #obtain-ok, #alert-ok, #kick-vote-yes, #nickname-setup-ok, #enhance-ok, #report-ok),
+.tail-button :is(#setting-ok, #comm-friend-add, #comm-request-open, #quick-ok, #room-ok, #injpick-ok, #speedquizpick-ok, #practice-ok, #result-ok, #dict-search, #room-info-join, #purchase-ok, #replay-view, #dress-ok, #wardrobe-save, #cf-compose, #obtain-ok, #alert-ok, #kick-vote-yes, #nickname-setup-ok, #enhance-ok, #report-ok) {
 	border-color: var(--primary);
 	color: #FFFFFF;
 	background-color: var(--primary);
 }
 
-.tail-button :is(#setting-ok, #mailbox-claim-all, #mailbox-claim, #quick-ok, #room-ok, #injpick-ok, #speedquizpick-ok, #practice-ok, #result-ok, #dict-search, #room-info-join, #purchase-ok, #replay-view, #dress-ok, #wardrobe-save, #cf-compose, #obtain-ok, #alert-ok, #kick-vote-yes, #nickname-setup-ok, #enhance-ok, #report-ok):hover {
+.tail-button :is(#setting-ok, #comm-friend-add, #comm-request-open, #quick-ok, #room-ok, #injpick-ok, #speedquizpick-ok, #practice-ok, #result-ok, #dict-search, #room-info-join, #purchase-ok, #replay-view, #dress-ok, #wardrobe-save, #cf-compose, #obtain-ok, #alert-ok, #kick-vote-yes, #nickname-setup-ok, #enhance-ok, #report-ok):hover {
 	border-color: var(--primary-hover);
 	color: #FFFFFF;
 	background-color: var(--primary-hover);
@@ -917,12 +917,12 @@ iframe {
 	line-height: 1;
 }
 
-.dialog :is(#setting-ok, #mailbox-claim-all, #mailbox-claim, #quick-ok, #room-ok, #injpick-ok, #speedquizpick-ok, #practice-ok, #result-ok, #dict-search, #room-info-join, #purchase-ok, #replay-view, #dress-ok, #wardrobe-save, #cf-compose, #obtain-ok, #alert-ok, #kick-vote-yes, #nickname-setup-ok, #enhance-ok, #report-ok) {
+.dialog :is(#setting-ok, #comm-friend-add, #comm-request-open, #quick-ok, #room-ok, #injpick-ok, #speedquizpick-ok, #practice-ok, #result-ok, #dict-search, #room-info-join, #purchase-ok, #replay-view, #dress-ok, #wardrobe-save, #cf-compose, #obtain-ok, #alert-ok, #kick-vote-yes, #nickname-setup-ok, #enhance-ok, #report-ok) {
 	border-color: transparent !important;
 	background-image: var(--primary-grad);
 }
 
-.dialog :is(#setting-ok, #mailbox-claim-all, #mailbox-claim, #quick-ok, #room-ok, #injpick-ok, #speedquizpick-ok, #practice-ok, #result-ok, #dict-search, #room-info-join, #purchase-ok, #replay-view, #dress-ok, #wardrobe-save, #cf-compose, #obtain-ok, #alert-ok, #kick-vote-yes, #nickname-setup-ok, #enhance-ok, #report-ok):hover {
+.dialog :is(#setting-ok, #comm-friend-add, #comm-request-open, #quick-ok, #room-ok, #injpick-ok, #speedquizpick-ok, #practice-ok, #result-ok, #dict-search, #room-info-join, #purchase-ok, #replay-view, #dress-ok, #wardrobe-save, #cf-compose, #obtain-ok, #alert-ok, #kick-vote-yes, #nickname-setup-ok, #enhance-ok, #report-ok):hover {
 	filter: brightness(0.94);
 }
 
@@ -1264,15 +1264,20 @@ iframe {
 	background-color: #FFF;
 }
 
-#CommunityDiag {
+#CommunityDiag,
+#FriendRequestDiag,
+#BlacklistDiag {
 	height: auto !important;
 }
 
-#CommunityDiag .dialog-body {
+#CommunityDiag .dialog-body,
+#FriendRequestDiag .dialog-body,
+#BlacklistDiag .dialog-body {
 	display: flow-root;
 }
 
 #CommunityDiag .cf-item,
+#FriendRequestDiag .cfr-item,
 #BlacklistDiag .blacklist-item {
 	display: flex;
 	align-items: center;
@@ -1284,6 +1289,7 @@ iframe {
 }
 
 #CommunityDiag .cf-item > div,
+#FriendRequestDiag .cfr-item > div,
 #BlacklistDiag .blacklist-item > div {
 	float: none;
 }
@@ -1304,6 +1310,7 @@ iframe {
 }
 
 #CommunityDiag .cfi-name,
+#FriendRequestDiag .cfr-name,
 #BlacklistDiag .blacklist-name {
 	flex: 1;
 	min-width: 0;
@@ -1320,43 +1327,17 @@ iframe {
 }
 
 #CommunityDiag .cfi-menu > i,
+#FriendRequestDiag .cfr-menu > i,
 #BlacklistDiag .blacklist-menu > i {
 	padding: 4px;
 	color: var(--text-3);
 }
 
 #CommunityDiag .cfi-menu > i:hover,
+#FriendRequestDiag .cfr-menu > i:hover,
 #BlacklistDiag .blacklist-menu > i:hover {
 	color: var(--primary);
 	background-color: var(--primary-soft);
-}
-
-.comm-tabs {
-	display: flex;
-}
-
-.comm-tab {
-	flex: 1;
-	margin: 1px;
-	background-color: #DDDDDD;
-}
-
-.comm-tab:hover {
-	background-color: #EEEEEE;
-}
-
-.comm-tab.selected {
-	color: #EEEEEE;
-	background-color: #444444;
-}
-
-.comm-tab.selected:hover {
-	background-color: #555555;
-}
-
-.comm-tab:active {
-	color: #EEEEEE;
-	background-color: #444444;
 }
 
 .comm-count {
@@ -1366,104 +1347,8 @@ iframe {
 }
 
 .comm-panel {
-	display: none;
 	height: 320px;
 	overflow-y: scroll;
-}
-
-.comm-panel.selected {
-	display: block;
-}
-
-#comm-panel-mailbox {
-	overflow-y: hidden;
-}
-
-#comm-panel-mailbox.selected {
-	display: flex;
-	flex-direction: column;
-}
-
-#mailbox-items {
-	box-sizing: border-box;
-	flex: 1 1 auto;
-	min-height: 0;
-	overflow-y: scroll;
-	padding: 8px;
-}
-
-#comm-panel-mailbox .tail-button {
-	flex: none;
-	margin: 5px 0 0 0;
-}
-
-#mailbox-items > div[style*="cursor"] {
-	margin-bottom: 6px !important;
-	padding: 10px 12px !important;
-	border: none !important;
-	border-left: 4px solid var(--primary) !important;
-	background-color: var(--surface) !important;
-	box-shadow: var(--line);
-	transition: box-shadow var(--ease);
-}
-
-#mailbox-items > div[style*="cursor"]:hover {
-	box-shadow: inset 0 0 0 1px var(--primary), var(--shadow-sm);
-}
-
-.mailbox-detail-box {
-	box-sizing: border-box;
-	padding: 8px;
-	border: 1px solid #AAAAAA;
-}
-
-#mailbox-detail-content {
-	padding-bottom: 6px;
-	border-bottom: 1px solid #CCCCCC;
-	margin-bottom: 6px;
-	height: 90px;
-	overflow-y: auto;
-	white-space: pre-wrap;
-	box-sizing: border-box;
-	padding: 10px 12px;
-	line-height: 1.6;
-}
-
-#mailbox-detail-title {
-	font-size: 15px;
-}
-
-#mailbox-detail-reward {
-	font-weight: bold;
-}
-
-.mailbox-item {
-	padding: 10px;
-	border: 1px solid #AAAAAA;
-	margin-bottom: 6px;
-	cursor: pointer;
-	background-color: #EEEEEE;
-	transition: all 200ms ease;
-}
-
-.mailbox-item:active {
-	color: #EEEEEE;
-	background-color: #444444;
-}
-
-.mailbox-item-title {
-	margin-bottom: 4px;
-	font-weight: bold;
-}
-
-.mailbox-item-summary {
-	color: #666666;
-	font-size: 11px;
-	transition: all 200ms ease;
-}
-
-.mailbox-item:active .mailbox-item-summary {
-	color: #CCCCCC;
 }
 
 .comm-head {
@@ -1485,7 +1370,9 @@ iframe {
 	background-color: transparent;
 }
 
-#CommunityDiag .comm-head>div {
+#CommunityDiag .comm-head>div,
+#FriendRequestDiag .comm-head>div,
+#BlacklistDiag .comm-head>div {
 	color: inherit;
 	font-size: inherit;
 	font-weight: 400;
@@ -1518,6 +1405,7 @@ iframe {
 
 .cfr-menu {
 	width: 40px;
+	white-space: nowrap;
 }
 
 .cfr-menu>i {
