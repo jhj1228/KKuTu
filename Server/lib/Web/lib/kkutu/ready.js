@@ -867,14 +867,16 @@ $(document).ready(function () {
 	});
 	$stage.menu.exit.on('click', function (e) {
 		if ($data.room.gaming) {
-			if (isGamePlayer()) {
+			if (needsExitReserve()) {
 				$data._exitReserved = !$data._exitReserved;
 				notice(L[$data._exitReserved ? 'exitReserved' : 'exitReserveCanceled']);
 				updateExitButton();
 				return;
 			}
-			clearGame();
-			send('leave');
+			showConfirm(L['sureExit'], function () {
+				clearGame();
+				send('leave');
+			});
 			return;
 		}
 		send('leave');

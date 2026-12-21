@@ -1237,10 +1237,10 @@ function checkRoom(modify) {
 	$data._gaming = $data.room.gaming;
 	updateExitButton();
 }
-function isGamePlayer() {
+function needsExitReserve() {
 	var seq;
 
-	if (!$data.room || !$data.room.gaming || $data.room.practice || $data.practicing) return false;
+	if ($data.admin || !$data.room || !$data.room.gaming || $data.room.practice || $data.practicing) return false;
 	seq = $data.room.game && $data.room.game.seq;
 	return !!seq && seq.indexOf($data.id) != -1;
 }
@@ -1248,7 +1248,7 @@ function updateExitButton() {
 	var $btn = $stage.menu.exit;
 
 	if (!$data._exitLabel) $data._exitLabel = $btn.html();
-	if (isGamePlayer()) $btn.html("<i class='fa fa-sign-out'></i>&nbsp;" + L[$data._exitReserved ? 'exitReserveCancel' : 'exitReserve']);
+	if (needsExitReserve()) $btn.html("<i class='fa fa-sign-out'></i>&nbsp;" + L[$data._exitReserved ? 'exitReserveCancel' : 'exitReserve']);
 	else $btn.html($data._exitLabel);
 	$btn.toggleClass("toggled", !!$data._exitReserved);
 }
