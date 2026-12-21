@@ -5447,7 +5447,7 @@ function updateMe() {
 		else if (k == 'h') txt = "+" + txt;
 		buffText += L['OPTS_' + opt] + ": " + txt + "<br>";
 	}
-	var fullText = '현재 레벨' + ": " + lv + "<br>" + '다음 레벨업까지' + ": " + remainText + "<br>" + '현재 경험치' + ": " + percentText;
+	var fullText = '현재 레벨' + ": " + lv + " / " + MAX_LEVEL + "<br>" + '다음 레벨업까지' + ": " + remainText + "<br>" + '현재 경험치' + ": " + percentText;
 	if (buffText) fullText += "<br><br>" + buffText;
 	$("#my-gauge-expl").html(fullText);
 }
