@@ -1308,6 +1308,12 @@ exports.Room = function (room, channel) {
 			if (my.rule.opts.includes("sqj")) {
 				my.opts.speedquizpick = room.opts.speedquizpick || [];
 			} else my.opts.speedquizpick = [];
+			my.opts.pospick = [];
+			if (my.rule.lang == "ko" && my.rule.rule == "Classic" && !my.opts.strict && !my.opts.unknownword) {
+				ij = Array.isArray(room.opts.pospick) ? room.opts.pospick : [];
+				my.opts.pospick = Object.keys(Const.KO_POS).filter(function (item) { return ij.includes(item); });
+				if (!my.opts.pospick.length) my.opts.pospick = Const.KO_POS_DEFAULT.slice();
+			}
 		}
 		if (!my.rule.ai) {
 			while (my.removeAI(false, true));

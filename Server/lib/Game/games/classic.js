@@ -72,9 +72,30 @@ exports.getTitle = function () {
 			eng = "^[\\u" + ja.toString(16) + "-\\u" + (ja + 587).toString(16) + "]";
 			break;
 	}
+	function goExample() {
+		var gameType = Const.GAME_TYPE[my.mode];
+		var isRev = gameType == "KAP" || gameType == "KAT";
+		var table = my.getWordTable(l.lang);
+
+		if (!hasPosPick(my.opts)) return R.go(EXAMPLE);
+		table.find.apply(table, getWordQuery.call(my, getPattern(gameType, "[가-힣]", my.game.wordLength))).limit(['_id', true]).limit(2000).on(function ($md) {
+			var count = {};
+			var chars, title = "";
+
+			$md.forEach(function (item) {
+				var c = isRev ? item._id.slice(-1) : item._id.charAt(0);
+
+				count[c] = (count[c] || 0) + 1;
+			});
+			chars = shuffle(Object.keys(count).sort(function (a, b) { return count[b] - count[a]; }).slice(0, Math.max(10, my.round)));
+			if (!chars.length) return R.go(EXAMPLE);
+			while (title.length < my.round) title += chars[title.length % chars.length];
+			R.go(title);
+		});
+	}
 	function tryTitle(h) {
 		if (h > 50) {
-			R.go(EXAMPLE);
+			goExample();
 			return;
 		}
 		var findArgs = [
@@ -97,7 +118,7 @@ exports.getTitle = function () {
 				function onChecked(v) {
 					if (v) R.go(v);
 					else if (list.length) checkTitle(list.shift()._id).then(onChecked);
-					else R.go(EXAMPLE);
+					else goExample();
 				}
 			} else {
 				tryTitle(h + 10);
@@ -405,6 +426,7 @@ exports.submit = function (client, text) {
 			if (!my.opts.injeong && ($doc.flag & Const.KOR_FLAG.INJEONG)) denied();
 			else if (my.opts.strict && (!$doc.type.match(Const.KOR_STRICT) || $doc.flag >= 4)) denied(406);
 			else if (my.opts.loanword && ($doc.flag & Const.KOR_FLAG.LOANWORD)) denied(405);
+			else if (hasPosPick(my.opts) && !Const.getPosRegex(my.opts.pospick).test($doc.type || "")) denied(415);
 			else preApproved();
 		} else {
 			denied();
@@ -731,11 +753,15 @@ function getWordQuery(pattern) {
 	if (my.rule.lang == "ko") {
 		if (my.opts.loanword) aqs.push(['flag', { '$nand': Const.KOR_FLAG.LOANWORD }]);
 		if (my.opts.strict) aqs.push(['type', Const.KOR_STRICT], ['flag', { $lte: 3 }]);
-		else if (!my.opts.moreword) aqs.push(['type', Const.KOR_GROUP]);
+		else if (hasPosPick(my.opts)) aqs.push(['type', Const.getPosRegex(my.opts.pospick)]);
+		else if (!my.opts.moreword && !(my.opts.pospick && my.opts.pospick.length)) aqs.push(['type', Const.KOR_GROUP]);
 	} else {
 		aqs.push(['_id', Const.ENG_ID]);
 	}
 	return aqs;
+}
+function hasPosPick(opts) {
+	return !!opts.pospick && opts.pospick.length > 0 && opts.pospick.length < Object.keys(Const.KO_POS).length;
 }
 function getNextChars(text) {
 	var my = this;

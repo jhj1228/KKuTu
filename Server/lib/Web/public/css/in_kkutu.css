@@ -556,12 +556,12 @@ iframe {
 	grid-column: 1 / -1;
 }
 
-:is(#InjPickDiag, #SpeedquizPickDiag) .dialog-bar:not(.tail-button):not([id]) {
+:is(#InjPickDiag, #PosPickDiag, #SpeedquizPickDiag) .dialog-bar:not(.tail-button):not([id]) {
 	display: flex;
 	gap: 6px;
 }
 
-:is(#InjPickDiag, #SpeedquizPickDiag) .dialog-bar:not(.tail-button):not([id]) button {
+:is(#InjPickDiag, #PosPickDiag, #SpeedquizPickDiag) .dialog-bar:not(.tail-button):not([id]) button {
 	box-sizing: border-box;
 	flex: 1;
 	height: 24px;
@@ -569,6 +569,7 @@ iframe {
 }
 
 #injpick-list,
+#pospick-list,
 #speedquizpick-list {
 	padding: 6px 10px;
 }
@@ -681,6 +682,7 @@ iframe {
 }
 
 #injpick-list label,
+#pospick-list label,
 #speedquizpick-list label {
 	line-height: 22px;
 	cursor: pointer;
@@ -781,6 +783,56 @@ iframe {
 	background-color: var(--surface-3);
 }
 
+#RoomDiag #room-pos-pick {
+	flex: none;
+	float: none;
+	box-sizing: border-box;
+	margin-left: 4px;
+	padding: 0 6px;
+	width: auto;
+	height: 26px;
+	font-size: 12px;
+	font-weight: 400;
+}
+
+#RoomDiag #room-pos-pick.picked {
+	color: var(--primary);
+	border-color: var(--primary-soft-2);
+	background-color: var(--primary-soft);
+}
+
+#RoomDiag #room-pos-pick:disabled {
+	opacity: 0.5;
+	cursor: not-allowed;
+}
+
+#PosPickDiag {
+	height: auto !important;
+}
+
+#PosPickDiag .dialog-body {
+	display: flow-root;
+}
+
+#pospick-list {
+	display: grid;
+	grid-template-columns: repeat(3, auto);
+	box-sizing: border-box;
+	background-color: var(--surface-2);
+	box-shadow: inset 0 0 0 1px var(--border);
+}
+
+#pospick-list > div {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+
+#pospick-list input {
+	flex: none;
+	margin: 0;
+}
+
 #RoomDiag .room-time-opt {
 	flex: 1;
 	float: none;
@@ -868,14 +920,14 @@ iframe {
 	flex-wrap: nowrap;
 }
 
-:is(#setting-ok, #comm-friend-add, #comm-request-open, #quick-ok, #room-ok, #injpick-ok, #speedquizpick-ok, #practice-ok, #result-ok, #dict-search, #room-info-join, #purchase-ok, #replay-view, #dress-ok, #wardrobe-save, #cf-compose, #obtain-ok, #alert-ok, #kick-vote-yes, #nickname-setup-ok, #enhance-ok, #report-ok),
-.tail-button :is(#setting-ok, #comm-friend-add, #comm-request-open, #quick-ok, #room-ok, #injpick-ok, #speedquizpick-ok, #practice-ok, #result-ok, #dict-search, #room-info-join, #purchase-ok, #replay-view, #dress-ok, #wardrobe-save, #cf-compose, #obtain-ok, #alert-ok, #kick-vote-yes, #nickname-setup-ok, #enhance-ok, #report-ok) {
+:is(#setting-ok, #comm-friend-add, #comm-request-open, #quick-ok, #room-ok, #injpick-ok, #pospick-ok, #speedquizpick-ok, #practice-ok, #result-ok, #dict-search, #room-info-join, #purchase-ok, #replay-view, #dress-ok, #wardrobe-save, #cf-compose, #obtain-ok, #alert-ok, #kick-vote-yes, #nickname-setup-ok, #enhance-ok, #report-ok),
+.tail-button :is(#setting-ok, #comm-friend-add, #comm-request-open, #quick-ok, #room-ok, #injpick-ok, #pospick-ok, #speedquizpick-ok, #practice-ok, #result-ok, #dict-search, #room-info-join, #purchase-ok, #replay-view, #dress-ok, #wardrobe-save, #cf-compose, #obtain-ok, #alert-ok, #kick-vote-yes, #nickname-setup-ok, #enhance-ok, #report-ok) {
 	border-color: var(--primary);
 	color: #FFFFFF;
 	background-color: var(--primary);
 }
 
-.tail-button :is(#setting-ok, #comm-friend-add, #comm-request-open, #quick-ok, #room-ok, #injpick-ok, #speedquizpick-ok, #practice-ok, #result-ok, #dict-search, #room-info-join, #purchase-ok, #replay-view, #dress-ok, #wardrobe-save, #cf-compose, #obtain-ok, #alert-ok, #kick-vote-yes, #nickname-setup-ok, #enhance-ok, #report-ok):hover {
+.tail-button :is(#setting-ok, #comm-friend-add, #comm-request-open, #quick-ok, #room-ok, #injpick-ok, #pospick-ok, #speedquizpick-ok, #practice-ok, #result-ok, #dict-search, #room-info-join, #purchase-ok, #replay-view, #dress-ok, #wardrobe-save, #cf-compose, #obtain-ok, #alert-ok, #kick-vote-yes, #nickname-setup-ok, #enhance-ok, #report-ok):hover {
 	border-color: var(--primary-hover);
 	color: #FFFFFF;
 	background-color: var(--primary-hover);
@@ -917,12 +969,12 @@ iframe {
 	line-height: 1;
 }
 
-.dialog :is(#setting-ok, #comm-friend-add, #comm-request-open, #quick-ok, #room-ok, #injpick-ok, #speedquizpick-ok, #practice-ok, #result-ok, #dict-search, #room-info-join, #purchase-ok, #replay-view, #dress-ok, #wardrobe-save, #cf-compose, #obtain-ok, #alert-ok, #kick-vote-yes, #nickname-setup-ok, #enhance-ok, #report-ok) {
+.dialog :is(#setting-ok, #comm-friend-add, #comm-request-open, #quick-ok, #room-ok, #injpick-ok, #pospick-ok, #speedquizpick-ok, #practice-ok, #result-ok, #dict-search, #room-info-join, #purchase-ok, #replay-view, #dress-ok, #wardrobe-save, #cf-compose, #obtain-ok, #alert-ok, #kick-vote-yes, #nickname-setup-ok, #enhance-ok, #report-ok) {
 	border-color: transparent !important;
 	background-image: var(--primary-grad);
 }
 
-.dialog :is(#setting-ok, #comm-friend-add, #comm-request-open, #quick-ok, #room-ok, #injpick-ok, #speedquizpick-ok, #practice-ok, #result-ok, #dict-search, #room-info-join, #purchase-ok, #replay-view, #dress-ok, #wardrobe-save, #cf-compose, #obtain-ok, #alert-ok, #kick-vote-yes, #nickname-setup-ok, #enhance-ok, #report-ok):hover {
+.dialog :is(#setting-ok, #comm-friend-add, #comm-request-open, #quick-ok, #room-ok, #injpick-ok, #pospick-ok, #speedquizpick-ok, #practice-ok, #result-ok, #dict-search, #room-info-join, #purchase-ok, #replay-view, #dress-ok, #wardrobe-save, #cf-compose, #obtain-ok, #alert-ok, #kick-vote-yes, #nickname-setup-ok, #enhance-ok, #report-ok):hover {
 	filter: brightness(0.94);
 }
 
@@ -3337,6 +3389,7 @@ label.profile-tag {
 }
 
 #InjPickDiag .dialog-body > h4,
+#PosPickDiag .dialog-body > h4,
 #SpeedquizPickDiag .dialog-body > h4 {
 	margin-bottom: 8px;
 	font-size: 12px;

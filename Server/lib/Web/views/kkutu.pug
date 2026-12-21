@@ -477,6 +477,7 @@ block Middle
 				option(value="g")= '기초 사전'
 				option(value="p",selected)= '표준 사전'
 				option(value="u")= '복합 사전'
+			button#room-pos-pick(type='button')= L('pickPos')
 		div.dialog-bar
 			h4= L('numRound')
 			- var maxRounds = isAdmin ? 20 : 10;
@@ -552,6 +553,19 @@ block Middle
 							label(for=name)= LANG['theme_' + item]
 		div.dialog-bar.tail-button
 			button#injpick-ok= L('OK')
+	+Dialog('PosPickDiag', 290, 330, L('pickPos'))
+		h4= L('explPosPick')
+		div.dialog-bar
+			button#pospick-default= L('posDefault')
+			button#pospick-all= L('injpickAll')
+			button#pospick-no= L('injpickNo')
+		div.dialog-bar#pospick-list(data-default=(locals.KO_POS_DEFAULT || []).join(','))
+			each item in locals.KO_POS || []
+				div
+					input(id='pos-pick-' + item, type='checkbox', value=item, style='width: auto;')
+					label(for='pos-pick-' + item)= L('pos_' + item)
+		div.dialog-bar.tail-button
+			button#pospick-ok= L('OK')
 	+Dialog('SpeedquizPickDiag', 200, 300, L('pickSpeedquizTopic'))
 		h4= L('explSpeedquizPick')
 		div.dialog-bar

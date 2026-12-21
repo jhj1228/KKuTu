@@ -351,6 +351,8 @@ Server.get("/", function (req, res) {
 			'EN_THEME': Const.EN_THEME,
 			'IJP_EXCEPT': Const.IJP_EXCEPT,
 			'SPEEDQUIZ_TOPIC': Const.SPEEDQUIZ_TOPIC,
+			'KO_POS': Object.keys(Const.KO_POS),
+			'KO_POS_DEFAULT': Const.KO_POS_DEFAULT,
 			'ogImage': "https://legendkkutu.kr/img/kkutu/logo.png",
 			'ogURL': "https://legendkkutu.kr/",
 			'ogTitle': "글자로 놀자! 레전드끄투",
