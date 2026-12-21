@@ -157,6 +157,33 @@ function getWordList(char, subChar, isLimited) {
     return R;
 }
 
+function checkContinuable(char, playerId) {
+    var my = this;
+    var R = new Lizard.Tail();
+    var subChar = getSubChar(char);
+    var chars = (subChar && subChar !== char) ? (char + '|' + subChar) : char;
+    var opponentId = my.game.opponent[playerId];
+    var used = (my.opts.safe && my.game.chain[opponentId]) || [];
+    var table = my.getWordTable();
+    var aqs = [['_id', new RegExp(my.opts.apmal ? ('.(' + chars + ')$') : ('^(' + chars + ').'))]];
+
+    if (!my.opts.injeong) aqs.push(['flag', { '$nand': Const.KOR_FLAG.INJEONG }]);
+    if (my.opts.loanword) aqs.push(['flag', { '$nand': Const.KOR_FLAG.LOANWORD }]);
+    if (my.opts.strict) aqs.push(['type', Const.KOR_STRICT], ['flag', { $lte: 3 }]);
+    else if (!my.opts.moreword) aqs.push(['type', Const.KOR_GROUP]);
+
+    table.find.apply(table, aqs).limit(['_id', true]).limit(2000).on(function ($md) {
+        R.go($md.some(function (item) {
+            var w = item._id;
+            var first = w.charAt(0), last = w.charAt(w.length - 1);
+
+            if (!isKoreanWord(w) || used.indexOf(w) !== -1) return false;
+            return first !== last && (my.opts.apmal ? first : last) !== char;
+        }));
+    });
+    return R;
+}
+
 exports.init = function (_DB, _DIC) {
     DB = _DB;
     DIC = _DIC;
@@ -371,7 +398,6 @@ exports.submit = function (client, text) {
         if (!my.game || my.game.late || !my.game.chain[client.id]) return;
 
         var preChar = getChar(text);
-        var preSubChar = getSubChar(preChar);
 
         function approved() {
             if (my.game.late) return;
@@ -433,27 +459,15 @@ exports.submit = function (client, text) {
         }
 
         function checkManner() {
-            if (!my.opts.manner) {
+            if (!my.opts.manner && !my.opts.safe) {
                 approved();
                 return;
             }
 
-            var checkChar, checkSubChar;
-            if (my.opts.apmal) {
-                checkChar = text.charAt(0);
-                checkSubChar = getSubChar(checkChar);
-            } else {
-                checkChar = preChar;
-                checkSubChar = preSubChar;
-            }
-
-            getWordList.call(my, checkChar, checkSubChar, true).then(function (list) {
+            checkContinuable.call(my, my.opts.apmal ? text.charAt(0) : preChar, client.id).then(function (w) {
                 if (!my.game || my.game.late) return;
-                if (list && list.length) {
-                    approved();
-                } else {
-                    denied(403);
-                }
+                if (w) approved();
+                else denied(my.opts.safe ? 414 : 403);
             });
         }
 
@@ -590,6 +604,14 @@ exports.readyRobot = function (robot) {
                         nextSubChar = getSubChar(nextChar);
                     }
 
+                    if (my.opts.manner || my.opts.safe) {
+                        checkContinuable.call(my, nextChar, robot.id).then(function (w) {
+                            if (!my.game || !my.game.chain || my.game.late) return;
+                            if (w) doRobotMove();
+                            else tryWord();
+                        });
+                        return;
+                    }
                     getWordList.call(my, nextChar, nextSubChar, true).then(function (nextList) {
                         if (!my.game || !my.game.chain || my.game.late) return;
 

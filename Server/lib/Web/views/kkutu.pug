@@ -114,23 +114,14 @@ block JS
 				}
 			}
 			function updateMannerGentleState() {
-				var $manner = $('#room-manner');
-				var $gentle = $('#room-gentle');
-				
-				if ($manner.length === 0 || $gentle.length === 0) return;
+				var $rules = $('#room-safe, #room-manner, #room-gentle');
+				var $active;
 
-				if ($manner.is(':checked')) {
-					$gentle.prop('checked', false);
-					$gentle.prop('disabled', true);
-					$gentle.parent().css('opacity', '1');
-				} else if ($gentle.is(':checked')) {
-					$manner.prop('checked', false);
-					$manner.prop('disabled', true);
-					$manner.parent().css('opacity', '1');
-				} else {
-					$manner.prop('disabled', false).parent().css('opacity', '1');
-					$gentle.prop('disabled', false).parent().css('opacity', '1');
-				}
+				if ($('#room-safe-panel').css('display') === 'none') $('#room-safe').prop('checked', false);
+				$active = $rules.filter(':checked').first();
+				$rules.prop('disabled', false);
+				if (!$active.length) return;
+				$rules.not($active).prop('checked', false).prop('disabled', true);
 			}
 			function updateRandomReverseState() {
 				var $randomTurn = $('#room-randomturn');
@@ -153,7 +144,7 @@ block JS
 			}
 			function updateUnknownWordState() {
 				var $unknown = $('#room-unknownword');
-				var targets = ['#room-manner', '#room-gentle', '#room-injeong', '#room-loanword', '#room-strict', '#room-dueum', '#room-dodoli', '#room-moreword'];
+				var targets = ['#room-manner', '#room-gentle', '#room-safe', '#room-injeong', '#room-loanword', '#room-strict', '#room-dueum', '#room-dodoli', '#room-moreword'];
 				
 				if ($unknown.length === 0) return;
 
@@ -201,6 +192,7 @@ block JS
 			$(document).on('change', '#room-mission', updateMissionState);
 			$(document).on('change', '#room-manner', updateMannerGentleState);
 			$(document).on('change', '#room-gentle', updateMannerGentleState);
+			$(document).on('change', '#room-safe', updateMannerGentleState);
 			$(document).on('change', '#room-unknownword', updateUnknownWordState);
 			$(document).on('change', '#room-free', updateBoomState);
 			$(document).on('change', '#choose-db', updateInjeongDbState);
@@ -212,6 +204,7 @@ block JS
 				setTimeout(function() {
 					updateBoomState();
 					updateInjeongDbState();
+					if (!$('#room-unknownword').is(':checked')) updateMannerGentleState();
 				}, 100);
 			});
 
@@ -227,7 +220,7 @@ block JS
 				}
 			};
 
-			$(document).on('click', '#NewRoomBtn', function() {
+			$(document).on('click', '#NewRoomBtn, #SetRoomBtn', function() {
 				setTimeout(initFunc, 50);
 			});
 			setTimeout(initFunc, 200);

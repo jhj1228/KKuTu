@@ -1276,11 +1276,15 @@ exports.Room = function (room, channel) {
 			if (my.opts.unknownword) {
 				my.opts.manner = false;
 				my.opts.gentle = false;
+				my.opts.safe = false;
 				my.opts.injeong = false;
 				my.opts.loanword = false;
 				my.opts.strict = false;
 			} else {
-				if (my.opts.manner) {
+				if (my.opts.safe) {
+					my.opts.manner = false;
+					my.opts.gentle = false;
+				} else if (my.opts.manner) {
 					my.opts.gentle = false;
 				} else if (my.opts.gentle) {
 					my.opts.manner = false;

@@ -339,23 +339,20 @@ exports.submit = function (client, text) {
 					approved();
 					return;
 				}
-				if (firstMove) {
+				if (my.opts.manner || my.opts.safe) {
+					checkContinuable.call(my, text, preChar, preSubChar).then(function (w) {
+						if (!my.game.chain) return;
+						if (w) return approved();
+						my.game.loading = false;
+						client.publish('turnError', { code: my.opts.safe ? 414 : (firstMove ? 402 : 403), value: text }, true);
+						if (client.robot) my.readyRobot(client);
+					});
+				} else if (firstMove) {
 					getAuto.call(my, preChar, preSubChar, 1).then(function (w) {
 						if (w) approved();
 						else {
 							my.game.loading = false;
 							client.publish('turnError', { code: 402, value: text }, true);
-							if (client.robot) {
-								my.readyRobot(client);
-							}
-						}
-					});
-				} else if (my.opts.manner) {
-					getAuto.call(my, preChar, preSubChar, 1).then(function (w) {
-						if (w) approved();
-						else {
-							my.game.loading = false;
-							client.publish('turnError', { code: 403, value: text }, true);
 							if (client.robot) {
 								my.readyRobot(client);
 							}
@@ -528,7 +525,7 @@ exports.readyRobot = function (robot) {
 			}
 			else {
 				if (level >= 3 && !robot._done.length) {
-					if (my.opts.manner || my.opts.gentle) {
+					if (my.opts.manner || my.opts.gentle || my.opts.safe) {
 						if (level >= 5) {
 							list.sort(function (a, b) { return b._id.length - a._id.length; });
 						} else {
@@ -654,47 +651,17 @@ function getAuto(char, subc, type) {
 	var MAN = DB.kkutu_manner[my.rule.lang];
 
 	adc = char + (subc ? ("|" + subc) : "");
-	switch (gameType) {
-		case 'EKT':
-		case 'KKK':
-			adv = `^(${adc})..`;
-			break;
-		case 'KSH':
-		case 'KRH':
-			adv = `^(${adc}).`;
-			break;
-		case 'ESH':
-			adv = `^(${adc})...`;
-			break;
-		case 'KKT':
-			adv = `^(${adc}).{${my.game.wordLength - 1}}$`;
-			break;
-		case 'KAT':
-			adv = `^.{${my.game.wordLength - 1}}(${adc})$`;
-			break;
-		case 'KAP':
-			adv = `.(${adc})$`;
-			break;
-	}
+	adv = getPattern(gameType, adc, my.game.wordLength);
 	if (!char) {
 		console.log(`Undefined char detected! key=${key} type=${type} adc=${adc}`);
 	}
 	produce();
 
 	function produce() {
-		var aqs = [['_id', new RegExp(adv)]];
+		var aqs = getWordQuery.call(my, adv);
 		var aft;
 		var lst;
 
-		if (!my.opts.injeong) aqs.push(['flag', { '$nand': Const.KOR_FLAG.INJEONG }]);
-
-		if (my.rule.lang == "ko") {
-			if (my.opts.loanword) aqs.push(['flag', { '$nand': Const.KOR_FLAG.LOANWORD }]);
-			if (my.opts.strict) aqs.push(['type', Const.KOR_STRICT], ['flag', { $lte: 3 }]);
-			else if (!my.opts.moreword) aqs.push(['type', Const.KOR_GROUP]);
-		} else {
-			aqs.push(['_id', Const.ENG_ID]);
-		}
 		switch (type) {
 			case 0:
 			default:
@@ -741,6 +708,75 @@ function getAuto(char, subc, type) {
 			aft(filteredList);
 		});
 	}
+	return R;
+}
+function getPattern(gameType, adc, wordLength) {
+	switch (gameType) {
+		case 'EKT':
+		case 'KKK': return `^(${adc})..`;
+		case 'KSH':
+		case 'KMH':
+		case 'KRH': return `^(${adc}).`;
+		case 'ESH': return `^(${adc})...`;
+		case 'KKT': return `^(${adc}).{${wordLength - 1}}$`;
+		case 'KAT': return `^.{${wordLength - 1}}(${adc})$`;
+		case 'KAP': return `.(${adc})$`;
+	}
+}
+function getWordQuery(pattern) {
+	var my = this;
+	var aqs = [['_id', new RegExp(pattern)]];
+
+	if (!my.opts.injeong) aqs.push(['flag', { '$nand': Const.KOR_FLAG.INJEONG }]);
+	if (my.rule.lang == "ko") {
+		if (my.opts.loanword) aqs.push(['flag', { '$nand': Const.KOR_FLAG.LOANWORD }]);
+		if (my.opts.strict) aqs.push(['type', Const.KOR_STRICT], ['flag', { $lte: 3 }]);
+		else if (!my.opts.moreword) aqs.push(['type', Const.KOR_GROUP]);
+	} else {
+		aqs.push(['_id', Const.ENG_ID]);
+	}
+	return aqs;
+}
+function getNextChars(text) {
+	var my = this;
+	var half;
+
+	switch (Const.GAME_TYPE[my.mode]) {
+		case 'KRH': return text.split('');
+		case 'KMH':
+			half = text.length / 2;
+			return (text.length % 2) ? [text.charAt(half - 0.5)] : [text.charAt(half - 1), text.charAt(half)];
+		default: return [getChar.call(my, text)];
+	}
+}
+function isLoopWord(text, char) {
+	var my = this;
+	var gameType = Const.GAME_TYPE[my.mode];
+	var start = (gameType == "KAP" || gameType == "KAT") ? text.slice(-1) : text.slice(0, char.length);
+
+	return getNextChars.call(my, text).every(function (c) { return c == char || c == start; });
+}
+function checkContinuable(text, char, subChar) {
+	var my = this;
+	var R = new Lizard.Tail();
+	var used = {};
+	var maxUse = my.opts.return ? 5 : 1;
+	var wordLength = (my.connRule === 'sami') ? 5 - my.game.wordLength : my.game.wordLength;
+	var pattern = getPattern(Const.GAME_TYPE[my.mode], char + (subChar ? ("|" + subChar) : ""), wordLength);
+	var table = my.getWordTable();
+
+	if (my.opts.safe) my.game.chain.concat(text).forEach(function (w) {
+		used[w] = (used[w] || 0) + 1;
+	});
+	table.find.apply(table, getWordQuery.call(my, pattern)).limit(['_id', true]).limit(2000).on(function ($md) {
+		R.go($md.some(function (item) {
+			var w = item._id;
+
+			if (used.hasOwnProperty(w) && used[w] >= maxUse) return false;
+			if (my.opts.dodoli && w.charAt(0) === w.charAt(w.length - 1)) return false;
+			return !isLoopWord.call(my, w, char);
+		}));
+	});
 	return R;
 }
 function keyByOptions(opts) {
