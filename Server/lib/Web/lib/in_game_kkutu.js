@@ -4256,6 +4256,7 @@ function applyOptions(opt) {
 	$("#only-waiting").attr('checked', $data.opts.ow);
 	$("#only-unlock").attr('checked', $data.opts.ou);
 	$("#no-filter").attr('checked', $data.opts.nf);
+	$("#deny-tip").prop('checked', !!$data.opts.dt);
 	$("#chat-auto-scroll").prop('checked', !$data.opts.na);
 
 	var selectedBGM = $("#bgm-select").val();
@@ -4835,7 +4836,7 @@ function welcome() {
 function showTip() {
 	var tips = Array.isArray(L['tips']) ? L['tips'] : [];
 
-	if (tips.length) notice(tips[Math.floor(Math.random() * tips.length)], L['tipHead']);
+	if (tips.length && !($data.opts && $data.opts.dt)) notice(tips[Math.floor(Math.random() * tips.length)], L['tipHead']);
 }
 function getKickText(profile, vote) {
 	var vv = L['agree'] + " " + vote.Y + ", " + L['disagree'] + " " + vote.N + L['kickCon'];
@@ -8001,6 +8002,7 @@ function saveLocalSettings() {
 		bs: $("#bgm-select").val(),
 		ff: $("#font-select").val(),
 		nf: $("#no-filter").is(':checked'),
+		dt: $("#deny-tip").is(':checked'),
 		na: $("#chat-auto-scroll").is(':not(:checked)')
 	};
 	applyOptions(opt);
@@ -8026,6 +8028,7 @@ function resetLocalSettings() {
 		bs: "lobby",
 		ff: "original",
 		nf: false,
+		dt: false,
 		na: false
 	};
 	applyOptions(opt);
@@ -8070,7 +8073,7 @@ function loadLocalSettings() {
 }
 $(document).ready(function () {
 	loadLocalSettings();
-	$("#mute-bgm, #mute-effect, #mute-ingame, #deny-vibrate, #deny-invite, #deny-whisper, #deny-friend, #auto-ready, #sort-user, #only-waiting, #only-unlock, #bgm-select, #font-select, #no-filter").on('change', function () {
+	$("#mute-bgm, #mute-effect, #mute-ingame, #deny-vibrate, #deny-invite, #deny-whisper, #deny-friend, #auto-ready, #sort-user, #only-waiting, #only-unlock, #bgm-select, #font-select, #no-filter, #deny-tip").on('change', function () {
 		saveLocalSettings();
 	});
 	$("#chat-auto-scroll").on('change', function () {
