@@ -1475,10 +1475,6 @@ function roomListBar(o) {
 		}).join(", ") + "</h5>"));
 		global.expl($R);
 	}
-	if (isPosCustom(o.opts.pospick)) {
-		$mode.append($("<div>").addClass("expl").html("<h5>" + getPosNames(o.opts.pospick).join(", ") + "</h5>"));
-		global.expl($R);
-	}
 
 	return $R;
 }
@@ -3474,7 +3470,7 @@ function getOptions(mode, opts, pq, hash) {
 				break;
 		}
 	}
-	if (hash) R.push((opts.injpick || []).join('|'), (opts.speedquizpick || []).join('|'), (opts.pospick || []).join('|'));
+	if (hash) R.push((opts.injpick || []).join('|'), (opts.speedquizpick || []).join('|'));
 
 	return hash ? R.toString() : R;
 }
@@ -3483,15 +3479,6 @@ function getRecordOrder(record) {
 
 	return order.filter(function (key) { return record[key]; })
 		.concat(Object.keys(record).filter(function (key) { return order.indexOf(key) == -1; }));
-}
-function getPosNames(list) {
-	return list.map(function (item) { return L['class_' + item]; });
-}
-function getPosDefault() {
-	return String($("#pospick-list").attr('data-default') || "").split(',');
-}
-function isPosCustom(list) {
-	return !!list && list.length > 0 && list.join(',') != getPosDefault().join(',');
 }
 function getRoomModeKey(room) {
 	return getOptions(room.mode, room.opts, room.pq, true) + "/" + (room.rule || "") + "/" + (room.db || "");
@@ -3522,11 +3509,6 @@ function setRoomHead($obj, room) {
 		$rm.append($("<div>").addClass("expl").html("<h5>" + room.opts.injpick.map(function (item) {
 			return L["theme_" + item];
 		}).join(", ") + "</h5>"));
-		global.expl($obj);
-	}
-
-	if (isPosCustom(room.opts.pospick)) {
-		$rm.append($("<div>").addClass("expl").html("<h5>" + getPosNames(room.opts.pospick).join(", ") + "</h5>"));
 		global.expl($obj);
 	}
 

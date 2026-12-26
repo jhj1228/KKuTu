@@ -387,29 +387,6 @@ exports.KOR_GROUP = new RegExp("(,|^)(" + [
 	"16", "15", "17", "2", "18", "20", "26", "19",
 	"INJEONG"
 ].join('|') + ")(,|$)");
-exports.KO_POS = {
-	"1": ["1", "15", "17", "18", "25", "INJEONG"],
-	"2": ["2", "3", "19", "20", "26"],
-	"4": ["4", "24"],
-	"5": ["5", "21"],
-	"6": ["6", "21"],
-	"7": ["7", "15", "16", "22", "25", "26"],
-	"8": ["8", "17", "19", "23"],
-	"9": ["9", "18", "20", "22", "23"],
-	"10": ["10"],
-	"11": ["11", "24"],
-	"12": ["12"],
-	"13": ["13"],
-	"14": ["14"],
-	"none": []
-};
-exports.KO_POS_DEFAULT = ["1", "2", "7", "8", "9", "11", "none"];
-exports.getPosRegex = function (list) {
-	var codes = [];
-
-	list.forEach(function (item) { codes = codes.concat(exports.KO_POS[item]); });
-	return new RegExp("(^|,)" + (codes.length ? "(" + codes.join('|') + ")" + (list.includes("none") ? "?" : "") : "") + "($|,)");
-};
 exports.ENG_ID = /^[a-z]+$/i;
 exports.KOR_FLAG = {
 	LOANWORD: 1, // 외래어

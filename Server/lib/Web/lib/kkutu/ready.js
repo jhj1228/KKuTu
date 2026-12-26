@@ -592,8 +592,6 @@ $(document).ready(function () {
 			$("#room-" + k).attr('checked', $data.room.opts[k]);
 		}
 		$data._injpick = $data.room.opts.injpick;
-		$data._pospick = $data.room.opts.pospick || [];
-		updatePosPick();
 		showDialog($d = $stage.dialog.room);
 		$d.find(".dialog-title").html(L['setRoom']);
 	});
@@ -867,8 +865,7 @@ $(document).ready(function () {
 	$stage.dialog.roomOK.on('click', function (e) {
 		var i, k, opts = {
 			injpick: $data._injpick,
-			speedquizpick: $data._speedquizpick,
-			pospick: $data._pospick || []
+			speedquizpick: $data._speedquizpick
 		};
 		for (i in OPTIONS) {
 			k = OPTIONS[i].name.toLowerCase();
@@ -1510,38 +1507,6 @@ $(document).ready(function () {
 		});
 		$data._injpick = list;
 		$stage.dialog.injPick.hide();
-	});
-	function updatePosPick() {
-		var strict = $("#room-strict").is(':checked');
-
-		$("#room-pos-pick").prop('disabled', strict).toggleClass('picked', !strict && isPosCustom($data._pospick));
-	}
-	$("#room-strict").on('change', updatePosPick);
-	$("#room-pos-pick").on('click', function (e) {
-		checkPosPick($data._pospick && $data._pospick.length ? $data._pospick : getPosDefault());
-		showDialog($("#PosPickDiag"));
-	});
-	function checkPosPick(list) {
-		$("#pospick-list input").each(function (i, o) {
-			$(o).prop('checked', list.indexOf($(o).val()) != -1);
-		});
-	}
-	$("#pospick-default").on('click', function (e) {
-		checkPosPick(getPosDefault());
-	});
-	$("#pospick-all").on('click', function (e) {
-		$("#pospick-list input").prop('checked', true);
-	});
-	$("#pospick-no").on('click', function (e) {
-		$("#pospick-list input").prop('checked', false);
-	});
-	$("#pospick-ok").on('click', function (e) {
-		var list = $("#pospick-list input:checked").map(function () { return this.value; }).get();
-
-		if (!list.length) return fail(494);
-		$data._pospick = list;
-		updatePosPick();
-		$("#PosPickDiag").hide();
 	});
 	$("#room-speedquiz-pick, #room-speedquiz-pick-flat").on('click', function (e) {
 		var i;
