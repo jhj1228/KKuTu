@@ -2170,7 +2170,7 @@ function requestProfile(id) {
 	} else {
 		$stage.dialog.profileLevel.hide();
 		$("#profile-place").html(o.place ? (o.place + L['roomNumber']) : L['lobby']);
-		for (i in o.data.record) {
+		getRecordOrder(o.data.record).forEach(function (i) {
 			var r = o.data.record[i];
 			var winRate = r[0] > 0 ? ((r[1] / r[0]) * 100).toFixed(2) : "0.00";
 
@@ -2180,7 +2180,7 @@ function requestProfile(id) {
 				.append($("<div>").addClass("profile-field-wr").html(winRate + "%"))
 				.append($("<div>").addClass("profile-field-score").html(commify(r[2]) + L['PTS']))
 			);
-		}
+		});
 		renderMoremi($pi, o.equip);
 	}
 	$data._profiled = id;
@@ -2247,7 +2247,7 @@ function showOfflineProfile(o, id) {
 	$stage.dialog.profileLevel.hide();
 	$("#profile-place").html(L['offline'] || "오프라인");
 
-	for (i in o.data.record) {
+	getRecordOrder(o.data.record).forEach(function (i) {
 		var r = o.data.record[i];
 		var winRate = r[0] > 0 ? ((r[1] / r[0]) * 100).toFixed(2) : "0.00";
 
@@ -2257,7 +2257,7 @@ function showOfflineProfile(o, id) {
 			.append($("<div>").addClass("profile-field-wr").html(winRate + "%"))
 			.append($("<div>").addClass("profile-field-score").html(commify(r[2]) + L['PTS']))
 		);
-	}
+	});
 	renderMoremi($pi, o.equip);
 
 	$data._profiled = id;
@@ -3477,6 +3477,12 @@ function getOptions(mode, opts, pq, hash) {
 	if (hash) R.push((opts.injpick || []).join('|'), (opts.speedquizpick || []).join('|'), (opts.pospick || []).join('|'));
 
 	return hash ? R.toString() : R;
+}
+function getRecordOrder(record) {
+	var order = $("#room-mode option").map(function () { return MODE[this.value]; }).get();
+
+	return order.filter(function (key) { return record[key]; })
+		.concat(Object.keys(record).filter(function (key) { return order.indexOf(key) == -1; }));
 }
 function getPosNames(list) {
 	return list.map(function (item) { return L['class_' + item]; });
