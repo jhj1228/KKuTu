@@ -78,6 +78,7 @@ module.exports = {
 				resolve(gameSourcePath, "rule_moqwi.js"),
 				resolve(gameSourcePath, "rule_all.js"),
 				resolve(gameSourcePath, "rule_speedquiz.js"),
+				resolve(gameSourcePath, "rule_mathquiz.js"),
 				resolve(gameSourcePath, "rule_picturequiz.js"),
 				resolve(gameSourcePath, "rule_scramble.js"),
 				resolve(gameSourcePath, "rule_wordstack.js"),

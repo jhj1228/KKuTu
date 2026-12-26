@@ -316,6 +316,15 @@ exports.RULE = {
 		ai: false,
 		big: false,
 		ewq: false
+	},
+	'KMQ': { // 수학퀴즈
+		lang: "ko",
+		rule: "Mathquiz",
+		opts: ["spc", "ngs"],
+		time: 1,
+		ai: true,
+		big: false,
+		ewq: false
 	}
 };
 exports.getPreScore = function (text, chain, tr) {
