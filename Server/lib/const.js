@@ -35,7 +35,6 @@ exports.SSL_OPTIONS = GLOBAL.SSL_OPTIONS;
 exports.OPTIONS = {
 	'man': { name: "Manner" }, // 매너
 	'gte': { name: "Gentle" }, // 젠틀
-	'saf': { name: "Safe" }, // 안전
 	'ext': { name: "Injeong" }, // 어인정
 	'mis': { name: "Mission" }, // 미션
 	'rdm': { name: "Randommission" }, // 랜덤미션
@@ -130,7 +129,7 @@ exports.RULE = {
 	'KKT': { // 쿵쿵따
 		lang: "ko",
 		rule: "Classic",
-		opts: ["man", "gte", "saf", "ext", "mis", "rdm", "loa", "str", "rtn", "rdt", "unw", "due", "mwd", "spc", "ngs"],
+		opts: ["man", "gte", "ext", "mis", "rdm", "loa", "str", "rtn", "rdt", "unw", "due", "mwd", "spc", "ngs"],
 		time: 1,
 		ai: true,
 		big: false,
@@ -139,7 +138,7 @@ exports.RULE = {
 	'KSH': { // 끝말잇기
 		lang: "ko",
 		rule: "Classic",
-		opts: ["man", "gte", "saf", "ext", "mis", "rdm", "loa", "str", "rtn", "rdt", "unw", "due", "mwd", "spc", "ngs"],
+		opts: ["man", "gte", "ext", "mis", "rdm", "loa", "str", "rtn", "rdt", "unw", "due", "mwd", "spc", "ngs"],
 		time: 1,
 		ai: true,
 		big: false,
@@ -175,7 +174,7 @@ exports.RULE = {
 	'KAP': { // 앞말잇기
 		lang: "ko",
 		rule: "Classic",
-		opts: ["man", "gte", "saf", "ext", "mis", "rdm", "loa", "str", "rtn", "rdt", "unw", "due", "mwd", "spc", "ngs"],
+		opts: ["man", "gte", "ext", "mis", "rdm", "loa", "str", "rtn", "rdt", "unw", "due", "mwd", "spc", "ngs"],
 		time: 1,
 		ai: true,
 		big: false,
@@ -212,7 +211,7 @@ exports.RULE = {
 	'KMH': { // 가운뎃말잇기
 		lang: "ko",
 		rule: "Classic",
-		opts: ["man", "gte", "saf", "ext", "mis", "rdm", "loa", "str", "rtn", "rdt", "unw", "due", "mwd", "spc", "ngs"],
+		opts: ["man", "gte", "ext", "mis", "rdm", "loa", "str", "rtn", "rdt", "unw", "due", "mwd", "spc", "ngs"],
 		time: 1,
 		ai: true,
 		big: false,
@@ -221,7 +220,7 @@ exports.RULE = {
 	'KKK': { // 끄투
 		lang: "ko",
 		rule: "Classic",
-		opts: ["man", "gte", "saf", "ext", "mis", "rdm", "loa", "str", "rtn", "rdt", "unw", "due", "mwd", "spc", "ngs"],
+		opts: ["man", "gte", "ext", "mis", "rdm", "loa", "str", "rtn", "rdt", "unw", "due", "mwd", "spc", "ngs"],
 		time: 1,
 		ai: true,
 		big: false,
@@ -257,7 +256,7 @@ exports.RULE = {
 	'KRH': { // 랜덤잇기
 		lang: "ko",
 		rule: "Classic",
-		opts: ["man", "gte", "saf", "ext", "mis", "rdm", "loa", "str", "rtn", "rdt", "unw", "due", "mwd", "spc", "ngs"],
+		opts: ["man", "gte", "ext", "mis", "rdm", "loa", "str", "rtn", "rdt", "unw", "due", "mwd", "spc", "ngs"],
 		time: 1,
 		ai: true,
 		big: false,
@@ -266,7 +265,7 @@ exports.RULE = {
 	'KAT': { // 앞말쿵쿵따
 		lang: "ko",
 		rule: "Classic",
-		opts: ["man", "gte", "saf", "ext", "mis", "rdm", "loa", "str", "rtn", "rdt", "unw", "due", "mwd", "spc", "ngs"],
+		opts: ["man", "gte", "ext", "mis", "rdm", "loa", "str", "rtn", "rdt", "unw", "due", "mwd", "spc", "ngs"],
 		time: 1,
 		ai: true,
 		big: false,
@@ -302,7 +301,7 @@ exports.RULE = {
 	'KWS': { // 워드스택
 		lang: "ko",
 		rule: "Wordstack",
-		opts: ["man", "gte", "saf", "ext", "mis", "rdm", "loa", "str", "rtn", "due", "mwd", "spc", "ngs", "apm"],
+		opts: ["man", "gte", "ext", "mis", "rdm", "loa", "str", "rtn", "due", "mwd", "spc", "ngs", "apm"],
 		time: 1,
 		ai: true,
 		big: false,

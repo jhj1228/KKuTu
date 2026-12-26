@@ -339,12 +339,12 @@ exports.submit = function (client, text) {
 					approved();
 					return;
 				}
-				if (my.opts.manner || my.opts.safe) {
+				if (my.opts.manner) {
 					checkContinuable.call(my, text, preChar, preSubChar).then(function (w) {
 						if (!my.game.chain) return;
 						if (w) return approved();
 						my.game.loading = false;
-						client.publish('turnError', { code: my.opts.safe ? 414 : (firstMove ? 402 : 403), value: text }, true);
+						client.publish('turnError', { code: firstMove ? 402 : 403, value: text }, true);
 						if (client.robot) my.readyRobot(client);
 					});
 				} else if (firstMove) {
@@ -525,7 +525,7 @@ exports.readyRobot = function (robot) {
 			}
 			else {
 				if (level >= 3 && !robot._done.length) {
-					if (my.opts.manner || my.opts.gentle || my.opts.safe) {
+					if (my.opts.manner || my.opts.gentle) {
 						if (level >= 5) {
 							list.sort(function (a, b) { return b._id.length - a._id.length; });
 						} else {
@@ -765,7 +765,7 @@ function checkContinuable(text, char, subChar) {
 	var pattern = getPattern(Const.GAME_TYPE[my.mode], char + (subChar ? ("|" + subChar) : ""), wordLength);
 	var table = my.getWordTable();
 
-	if (my.opts.safe) my.game.chain.concat(text).forEach(function (w) {
+	my.game.chain.concat(text).forEach(function (w) {
 		used[w] = (used[w] || 0) + 1;
 	});
 	table.find.apply(table, getWordQuery.call(my, pattern)).limit(['_id', true]).limit(2000).on(function ($md) {

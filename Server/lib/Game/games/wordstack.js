@@ -163,7 +163,7 @@ function checkContinuable(char, playerId) {
     var subChar = getSubChar(char);
     var chars = (subChar && subChar !== char) ? (char + '|' + subChar) : char;
     var opponentId = my.game.opponent[playerId];
-    var used = (my.opts.safe && my.game.chain[opponentId]) || [];
+    var used = my.game.chain[opponentId] || [];
     var table = my.getWordTable();
     var aqs = [['_id', new RegExp(my.opts.apmal ? ('.(' + chars + ')$') : ('^(' + chars + ').'))]];
 
@@ -459,7 +459,7 @@ exports.submit = function (client, text) {
         }
 
         function checkManner() {
-            if (!my.opts.manner && !my.opts.safe) {
+            if (!my.opts.manner) {
                 approved();
                 return;
             }
@@ -467,7 +467,7 @@ exports.submit = function (client, text) {
             checkContinuable.call(my, my.opts.apmal ? text.charAt(0) : preChar, client.id).then(function (w) {
                 if (!my.game || my.game.late) return;
                 if (w) approved();
-                else denied(my.opts.safe ? 414 : 403);
+                else denied(403);
             });
         }
 
@@ -604,7 +604,7 @@ exports.readyRobot = function (robot) {
                         nextSubChar = getSubChar(nextChar);
                     }
 
-                    if (my.opts.manner || my.opts.safe) {
+                    if (my.opts.manner) {
                         checkContinuable.call(my, nextChar, robot.id).then(function (w) {
                             if (!my.game || !my.game.chain || my.game.late) return;
                             if (w) doRobotMove();
