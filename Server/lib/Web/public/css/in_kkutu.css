@@ -1494,7 +1494,8 @@ iframe {
 	border-top: none !important;
 }
 
-#profile-friend {
+#profile-friend,
+#profile-copy-id {
 	padding: 0;
 	min-width: 34px;
 }

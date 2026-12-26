@@ -238,6 +238,7 @@ $(document).ready(function () {
 			profileKick: $("#profile-kick"),
 			profileLevel: $("#profile-level"),
 			profileFriend: $("#profile-friend"),
+			profileCopyId: $("#profile-copy-id"),
 			profileDress: $("#profile-dress"),
 			profileWhisper: $("#profile-whisper"),
 			profileReport: $("#profile-report"),
@@ -1126,6 +1127,23 @@ $(document).ready(function () {
 	});
 	$stage.dialog.reportOK.on('click', function (e) {
 		submitReport();
+	});
+	$stage.dialog.profileCopyId.on('click', function (e) {
+		var id = String($data._profiled || "");
+		var $t;
+
+		if (!id) return;
+		if (navigator.clipboard && window.isSecureContext) {
+			navigator.clipboard.writeText(id).then(function () {
+				notice(L['idCopied'] + id);
+			});
+			return;
+		}
+		$t = $("<textarea>").val(id).css({ position: "fixed", opacity: 0 }).appendTo("body");
+		$t[0].select();
+		document.execCommand('copy');
+		$t.remove();
+		notice(L['idCopied'] + id);
 	});
 	$stage.dialog.profileFriend.on('click', function (e) {
 		if (!$data.users[$data._profiled]) return fail(450);
@@ -6337,6 +6355,7 @@ function requestProfile(id) {
 	$stage.dialog.profileHandover.hide();
 	$stage.dialog.profileReport.hide();
 	$stage.dialog.profileFriend.hide();
+	$stage.dialog.profileCopyId.toggle(!o.robot);
 
 	if ($data.id == id) {
 		$stage.dialog.profileDress.show();
@@ -6415,6 +6434,7 @@ function showOfflineProfile(o, id) {
 	$stage.dialog.profileHandover.hide();
 	$stage.dialog.profileReport.hide();
 	$stage.dialog.profileFriend.hide();
+	$stage.dialog.profileCopyId.toggle(!o.robot);
 
 	if ($data.id == id) {
 		$stage.dialog.profileDress.show();

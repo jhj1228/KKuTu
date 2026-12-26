@@ -2194,6 +2194,7 @@ function requestProfile(id) {
 	$stage.dialog.profileHandover.hide();
 	$stage.dialog.profileReport.hide();
 	$stage.dialog.profileFriend.hide();
+	$stage.dialog.profileCopyId.toggle(!o.robot);
 
 	if ($data.id == id) {
 		$stage.dialog.profileDress.show();
@@ -2272,6 +2273,7 @@ function showOfflineProfile(o, id) {
 	$stage.dialog.profileHandover.hide();
 	$stage.dialog.profileReport.hide();
 	$stage.dialog.profileFriend.hide();
+	$stage.dialog.profileCopyId.toggle(!o.robot);
 
 	if ($data.id == id) {
 		$stage.dialog.profileDress.show();
