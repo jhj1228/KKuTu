@@ -5630,7 +5630,10 @@ function normalGameUserBar(o) {
 			.append($bar = addNameTag($("<div>").addClass("game-user-name ellipse").text(getDisplayName(o)), o))
 			.append($("<div>").addClass("expl").html(L['LEVEL'] + " " + getLevel(o.data.score) + "<br>" + escName(o)))
 		)
-		.append($n = $("<div>").addClass("game-user-score"));
+		.append($n = $("<div>").addClass("game-user-score"))
+		.on('click', function (e) {
+			requestProfile(o.id);
+		});
 	renderMoremi($m, o.equip);
 	global.expl($R);
 	addonNickname($bar, o);
@@ -5645,7 +5648,10 @@ function miniGameUserBar(o) {
 			.append(getLevelImage(o.data.score).addClass("game-user-level"))
 			.append($bar = addNameTag($("<div>").addClass("game-user-name ellipse").text(getDisplayName(o)), o))
 		)
-		.append($n = $("<div>").addClass("game-user-score"));
+		.append($n = $("<div>").addClass("game-user-score"))
+		.on('click', function (e) {
+			requestProfile(o.id);
+		});
 	if (o.id == $data.id) $bar.addClass("game-user-my-name");
 	addonNickname($bar, o);
 	if (o.game.team) $n.addClass("team-" + o.game.team);

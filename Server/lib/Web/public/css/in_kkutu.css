@@ -3155,6 +3155,7 @@ label.profile-tag {
 	color: #18202C;
 	background-color: #F7F9FC;
 	box-shadow: 0 2px 6px rgba(16, 24, 40, 0.25);
+	cursor: pointer;
 }
 
 .cw .game-user,
