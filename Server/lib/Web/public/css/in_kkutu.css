@@ -2179,9 +2179,22 @@ label.profile-tag {
 }
 
 .room-head-mode {
+	overflow: hidden;
 	margin-right: 5px;
 	width: 255px;
 	text-align: right;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.room-head-expl {
+	max-width: 320px;
+	text-align: left;
+	white-space: normal;
+}
+
+.room-head-expl div + div {
+	margin-top: 4px;
 }
 
 .room-head-limit {

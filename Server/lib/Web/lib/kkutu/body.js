@@ -3494,7 +3494,7 @@ function getRoomModeKey(room) {
 function setRoomHead($obj, room) {
 	var opts = getOptions(room.mode, room.opts, room.pq);
 	var rule = RULE[MODE[room.mode]];
-	var $rm;
+	var $rm, expl = [];
 
 	if ((room.mode === 0 || room.mode === 15) && room.rule) {
 		var ruleMap = { sasa: "4-4", samsam: "3-3", sami: "3-2", ii: "2-2" };
@@ -3513,19 +3513,19 @@ function setRoomHead($obj, room) {
 		.append($("<h5>").addClass("room-head-round").html(L['rounds'] + " " + room.round))
 		.append($("<h5>").addClass("room-head-time").html(room.time + L['SECOND']));
 
+	expl.push($("<div>").text(opts.join(" / ")));
 	if (rule.opts.indexOf("ijp") != -1) {
-		$rm.append($("<div>").addClass("expl").html("<h5>" + room.opts.injpick.map(function (item) {
+		expl.push($("<div>").text(room.opts.injpick.map(function (item) {
 			return L["theme_" + item];
-		}).join(", ") + "</h5>"));
-		global.expl($obj);
+		}).join(", ")));
 	}
-
 	if (rule.opts.indexOf("sqj") != -1) {
-		$rm.append($("<div>").addClass("expl").html("<h5>" + room.opts.speedquizpick.map(function (item) {
+		expl.push($("<div>").text(room.opts.speedquizpick.map(function (item) {
 			return L["speedquiz_" + item];
-		}).join(", ") + "</h5>"));
-		global.expl($obj);
+		}).join(", ")));
 	}
+	$rm.append($("<div>").addClass("expl room-head-expl").append(expl));
+	global.expl($obj);
 }
 function loadSounds(list, callback) {
 	$data._lsRemain = list.length;

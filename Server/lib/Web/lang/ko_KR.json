@@ -317,7 +317,7 @@
 		"exitReserveCanceled": "예약이 취소되었습니다.",
 		"misc": "특수 규칙",
 		"optManner": "매너",
-		"explManner": "더 이상 이을 수 있는 단어가 없는 단어를 사용할 수 없게 합니다.",
+		"explManner": "더 이상 이을 수 있는 단어가 없으면 사용할 수 없게 합니다.",
 		"optInjeong": "어인정",
 		"explInjeong": "특수한 단어의 사용을 인정합니다.",
 		"optMission": "미션",
