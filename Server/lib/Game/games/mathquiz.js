@@ -217,13 +217,13 @@ function makeQuestion() {
 			c = a - b;
 			return { question: a + " − " + b + " = ?", answer: String(c) };
 		case 2:
-			a = randInt(0, 19);
-			b = randInt(0, 19);
+			a = randInt(2, 9);
+			b = randInt(2, 9);
 			c = a * b;
 			return { question: a + " × " + b + " = ?", answer: String(c) };
 		default:
-			b = randInt(1, 19);
-			c = randInt(0, Math.floor(19 / b));
+			b = randInt(2, 9);
+			c = randInt(2, 9);
 			a = b * c;
 			return { question: a + " ÷ " + b + " = ?", answer: String(c) };
 	}
