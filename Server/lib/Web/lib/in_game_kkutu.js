@@ -7896,7 +7896,7 @@ function chat(profile, msg, from, timestamp) {
 			$stage.box.chat.width(1000).height(140);
 			$stage.chat.height(70);
 		}
-		$bar = (($data.room.gaming || $data.resulting) ? 2 : 0) + ($(".jjoriping").hasClass("cw") || $(".jjoriping").hasClass("pq") ? 1 : 0);
+		$bar = ($data.room.gaming || $data.resulting) ? (2 + ($(".jjoriping").hasClass("cw") || $(".jjoriping").hasClass("pq") ? 1 : 0)) : 0;
 		chatBalloon(msg, profile.id, $bar);
 	}
 	$stage.chat.append($item = $("<div>").addClass("chat-item")
