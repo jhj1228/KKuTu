@@ -196,7 +196,7 @@ $lib.PictureQuiz.roundReady = function (data) {
     var turnPlayerId = (turnPlayer && typeof turnPlayer === 'object') ? turnPlayer.id : turnPlayer;
     var myturn = $data.id == turnPlayerId;
 
-    clearBoard();
+    clearBoard(true);
     $(".jjoriping,.rounds,.game-body").addClass("pq");
     $data._roundTime = $data.room.time * 1000;
     $data._fastTime = 10000;

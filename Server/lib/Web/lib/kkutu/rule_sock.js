@@ -19,7 +19,7 @@
 $lib.Sock.roundReady = function (data, spec) {
 	var turn = data.seq ? data.seq.indexOf($data.id) : -1;
 
-	clearBoard();
+	clearBoard(true);
 	$data._relay = true;
 	$(".jjoriping,.rounds,.game-body").addClass("cw");
 	$data._va = [];

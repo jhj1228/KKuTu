@@ -19,7 +19,7 @@
 $lib.Crossword.roundReady = function(data, spec){
 	var turn = data.seq ? data.seq.indexOf($data.id) : -1;
 	
-	clearBoard();
+	clearBoard(true);
 	$(".jjoriping,.rounds,.game-body").addClass("cw");
 	$data._roundTime = $data.room.time * 1000;
 	$data._fastTime = 30000;

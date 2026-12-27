@@ -2023,7 +2023,7 @@ $lib.Jaqwi.turnEnd = function(id, data){
 $lib.Crossword.roundReady = function(data, spec){
 	var turn = data.seq ? data.seq.indexOf($data.id) : -1;
 	
-	clearBoard();
+	clearBoard(true);
 	$(".jjoriping,.rounds,.game-body").addClass("cw");
 	$data._roundTime = $data.room.time * 1000;
 	$data._fastTime = 30000;
@@ -2525,7 +2525,7 @@ $lib.Daneo.turnEnd = function (id, data) {
 $lib.Sock.roundReady = function (data, spec) {
 	var turn = data.seq ? data.seq.indexOf($data.id) : -1;
 
-	clearBoard();
+	clearBoard(true);
 	$data._relay = true;
 	$(".jjoriping,.rounds,.game-body").addClass("cw");
 	$data._va = [];
@@ -3268,7 +3268,7 @@ $lib.PictureQuiz.roundReady = function (data) {
     var turnPlayerId = (turnPlayer && typeof turnPlayer === 'object') ? turnPlayer.id : turnPlayer;
     var myturn = $data.id == turnPlayerId;
 
-    clearBoard();
+    clearBoard(true);
     $(".jjoriping,.rounds,.game-body").addClass("pq");
     $data._roundTime = $data.room.time * 1000;
     $data._fastTime = 10000;
@@ -6485,6 +6485,7 @@ function clearGame() {
 }
 function gameReady() {
 	var i, u;
+	var rule = RULE[MODE[$data.room.mode]];
 
 	for (i in $data.room.players) {
 		if ($data._replay) {
@@ -6508,6 +6509,13 @@ function gameReady() {
 	stopBGM();
 	$stage.dialog.resultSave.attr('disabled', false);
 	clearBoard();
+	if (rule && rule.big) {
+		$(".jjoriping,.rounds,.game-body").addClass(getBigClass());
+		$stage.game.items.hide();
+		if (rule.rule == "Crossword") $stage.game.cwcmd.show().css('opacity', 0);
+		else if (rule.rule == "PictureQuiz") $stage.game.pqcmd.show().css('visibility', "hidden");
+		else $stage.game.bb.empty().show().css('visibility', "hidden");
+	}
 	$stage.game.display.html(L['soon']);
 	playSound('game_start');
 	forkChat();
@@ -6762,14 +6770,20 @@ function recordEvent(data) {
 		time: (new Date()).getTime() - $rec.time
 	});
 }
-function clearBoard() {
+function getBigClass() {
+	var rule = $data.room && RULE[MODE[$data.room.mode]];
+
+	if (!rule || !rule.big) return "";
+	return rule.rule == "PictureQuiz" ? "pq" : "cw";
+}
+function clearBoard(keepBig) {
 	$data._relay = false;
 	loading();
 	$stage.game.here.hide();
 	$stage.dialog.result.hide();
 	$stage.dialog.dress.hide();
 	$stage.dialog.charFactory.hide();
-	$(".jjoriping,.rounds,.game-body").removeClass("cw").removeClass("pq");
+	$(".jjoriping,.rounds,.game-body").removeClass(["cw", "pq"].filter(function (c) { return !keepBig || c != getBigClass(); }).join(" "));
 	$stage.box.game.removeClass("venezia-mode");
 	$stage.game.chain.after($stage.game.round);
 	$stage.game.display.empty();
@@ -6777,7 +6791,7 @@ function clearBoard() {
 	$stage.game.hints.empty().hide();
 	$stage.game.cwcmd.hide();
 	$stage.game.pqcmd.hide();
-	$stage.game.bb.hide();
+	$stage.game.bb.hide().css('visibility', "");
 	$stage.game.round.empty();
 	$stage.game.history.empty();
 	$stage.game.items.show().css('opacity', 0);
