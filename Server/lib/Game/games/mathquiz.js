@@ -22,7 +22,7 @@ var DIC;
 
 var LIST_LENGTH = 200;
 var REST_TIME = 10000;
-var SCORE = { '+': 10, '-': 10, '×': 12, '÷': 14 };
+var BASE_SCORE = 5;
 var ROBOT_ACCURACY = [0.6, 0.7, 0.8, 0.88, 0.94, 0.98];
 var ROBOT_THINK_COEF = [7000, 5000, 3500, 2500, 1700, 1100];
 var ROBOT_TYPE_COEF = [1000, 600, 400, 150, 50, 0];
@@ -111,7 +111,7 @@ exports.submit = function (client, text) {
 		return;
 	}
 	q = my.game.qlist[client.game.index];
-	score = my.getScore(q.op);
+	score = my.getScore(q);
 	client.game.index = (client.game.index + 1) % my.game.qlist.length;
 	if (input === q.answer) {
 		client.game.solved++;
@@ -133,8 +133,8 @@ exports.submit = function (client, text) {
 	}
 	if (client.robot) my.readyRobot(client);
 };
-exports.getScore = function (op) {
-	return SCORE[op];
+exports.getScore = function (q) {
+	return Math.round(BASE_SCORE + q.difficulty);
 };
 exports.readyRobot = function (robot) {
 	var my = this;
@@ -164,30 +164,40 @@ function makeList() {
 }
 function makeQuestion() {
 	var op = ['+', '-', '×', '÷'][Math.floor(Math.random() * 4)];
-	var a, b, c;
+	var a, b, c, d;
 
 	switch (op) {
 		case '+':
 			a = randInt(0, 19);
 			b = randInt(0, 19);
 			c = a + b;
+			d = getSumDifficulty(a, b);
 			break;
 		case '-':
 			a = randInt(0, 19);
 			b = randInt(0, a);
 			c = a - b;
+			d = getSumDifficulty(b, c);
 			break;
 		case '×':
 			a = randInt(2, 9);
 			b = randInt(2, 9);
 			c = a * b;
+			d = getProductDifficulty(a, b);
 			break;
 		default:
 			b = randInt(2, 9);
 			c = randInt(2, 9);
 			a = b * c;
+			d = getProductDifficulty(b, c) + 1;
 	}
-	return { op: op, question: a + " " + op + " " + b + " = ?", answer: String(c) };
+	return { question: a + " " + op + " " + b + " = ?", answer: String(c), difficulty: d };
+}
+function getSumDifficulty(x, y) {
+	return Math.min(x, y) * 0.4 + ((x % 10 + y % 10 >= 10) ? 3 : 0);
+}
+function getProductDifficulty(x, y) {
+	return (x - 1) * (y - 1) / 64 * 9;
 }
 function randInt(min, max) {
 	return min + Math.floor(Math.random() * (max - min + 1));
