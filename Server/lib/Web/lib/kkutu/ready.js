@@ -699,7 +699,7 @@ $(document).ready(function () {
 		else $("#room-injpick-panel").hide();
 		if (rule.opts.indexOf("sqj") != -1) $("#room-speedquizpick-panel").show();
 		else $("#room-speedquizpick-panel").hide();
-		if (rule.rule == "Typing") $("#room-round").val(3);
+		if (rule.rule == "Typing" || rule.rule == "Mathquiz") $("#room-round").val(3);
 		$("#room-time").children("option").each(function (i, o) {
 			$(o).html(Number($(o).val()) * rule.time + L['SECOND']);
 		});

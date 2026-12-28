@@ -316,7 +316,7 @@ exports.RULE = {
 		big: false,
 		ewq: false
 	},
-	'KMQ': { // 수학퀴즈
+	'KMQ': { // 수학 대결
 		lang: "ko",
 		rule: "Mathquiz",
 		opts: ["spc", "ngs"],

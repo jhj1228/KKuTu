@@ -22,11 +22,14 @@ $lib.Mathquiz.roundReady = function (data) {
 	var tv = L['modeKMQ'];
 
 	clearBoard();
+	$data._round = data.round;
 	$data._roundTime = $data.room.time * 1000;
 	$data._fastTime = 10000;
+	$data._list = null;
+	$data._listIndex = 0;
+	$data.chain = 0;
 	$stage.game.display.html(tv);
-	$stage.game.items.hide();
-	$stage.game.hints.show();
+	$stage.game.chain.show().html($data.chain);
 	$(".jjo-turn-time .graph-bar")
 		.width("100%")
 		.html(tv)
@@ -35,21 +38,28 @@ $lib.Mathquiz.roundReady = function (data) {
 	playSound('round_start');
 	clearInterval($data._tTime);
 };
-
 $lib.Mathquiz.turnStart = function (data) {
-	$(".game-user-current").removeClass("game-user-current");
-	$(".game-user-bomb").removeClass("game-user-bomb");
-	$stage.game.here.css('display', ($data.room.game.seq.indexOf($data.id) >= 0) ? "block" : "none");
-	if ($data.room.game.seq.indexOf($data.id) >= 0) {
+	if (!$data._spectate) {
+		$data._list = data.list;
+		$data._listIndex = 0;
+		drawQuestion();
+		$stage.game.here.show();
 		if (mobile) $stage.game.hereText.val("").focus();
-		else $stage.talk.focus();
+		else $stage.talk.val("").focus();
 	}
-	$stage.game.display.text($data._question = data.question);
 	clearInterval($data._tTime);
+	$data._roundTime = data.roundTime;
 	$data._tTime = addInterval(turnGoing, TICK);
 	playBGM('jaqwi');
 };
+function drawQuestion() {
+	var list = $data._list;
 
+	if (!list) return;
+	$stage.game.display.html($("<label>").css('color', "#FFFF44").text(list[$data._listIndex % list.length]));
+	$stage.game.chain.html($data.chain);
+	$stage.game.turnBar.text(list[($data._listIndex + 1) % list.length]);
+}
 $lib.Mathquiz.turnGoing = function () {
 	var $rtb = $stage.game.roundBar;
 	var bRate;
@@ -75,22 +85,42 @@ $lib.Mathquiz.turnGoing = function () {
 };
 
 $lib.Mathquiz.turnEnd = function (id, data) {
-	var $sc = $("<div>").addClass("deltaScore").html("+" + data.score);
 	var $uc = $("#game-user-" + id);
+	var $sc = $("<div>").addClass("deltaScore");
 
-	if (data.giveup) {
-		$uc.addClass("game-user-bomb");
-	} else if (data.answer) {
+	if (data.ok || data.error) {
+		if (id == $data.id) {
+			$data._listIndex++;
+			if (data.ok) {
+				$data.chain++;
+				pushHistory(data.value, "");
+			}
+			drawQuestion();
+			playSound(data.ok ? 'mission' : 'fail');
+		} else if (data.ok && $data._spectate) {
+			playSound('mission');
+		}
+		if (data.score) {
+			if (data.ok) $sc.html("+" + data.score);
+			else $sc.html(data.score).addClass("lost");
+			addScore(id, data.score);
+			drawObtainedScore($uc, $sc);
+			updateScore(id, getScore(id));
+		}
+	} else {
+		clearInterval($data._tTime);
 		$stage.game.here.hide();
-		$stage.game.display.html($("<label>").css('color', "#FFFF44").text(data.answer));
 		stopBGM();
 		playSound('horr');
-	} else {
-		if (id == $data.id) $stage.game.here.hide();
-		addScore(id, data.score);
-		if ($data._roundTime > 10000) $data._roundTime = 10000;
-		drawObtainedScore($uc, $sc);
-		updateScore(id, getScore(id)).addClass("game-user-current");
-		playSound('success');
+		addTimeout(drawSolved, 1000, data.solved);
+		if ($data._round < $data.room.round) restGoing(10);
 	}
 };
+function drawSolved(table) {
+	var i;
+
+	for (i in table) {
+		$("#game-user-" + i + " .game-user-score").empty()
+			.append($("<div>").css({ 'float': "none", 'color': "#4444FF", 'text-align': "center" }).html(table[i] + "<label style='font-size: 11px;'>" + L['mathSolved'] + "</label>"));
+	}
+}
