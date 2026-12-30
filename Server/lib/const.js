@@ -61,7 +61,8 @@ exports.OPTIONS = {
 	'hrd': { name: "Hard" }, // 어려움
 	'spc': { name: "Spectator" }, // 관전 불가
 	'ngs': { name: "Noguest" }, // GUEST 금지
-	'apm': { name: "Apmal" } // 앞말잇기
+	'apm': { name: "Apmal" }, // 앞말잇기
+	'sur': { name: "Survival" } // 서바이벌
 };
 exports.MOREMI_PART = ['back', 'eye', 'mouth', 'shoes', 'clothes', 'head', 'deco', 'lhand', 'rhand', 'front'];
 exports.ENHANCE = {
@@ -166,7 +167,7 @@ exports.RULE = {
 	'KTY': { // 타자대결
 		lang: "ko",
 		rule: "Typing",
-		opts: ["prv", "ulm", "spc", "ngs"],
+		opts: ["prv", "ulm", "sur", "spc", "ngs"],
 		time: 1,
 		ai: false,
 		big: false,
@@ -248,7 +249,7 @@ exports.RULE = {
 	'KTT': { // 주제타자대결
 		lang: "ko",
 		rule: "Typing",
-		opts: ["ijp", "ulm", "spc", "ngs"],
+		opts: ["ijp", "ulm", "sur", "spc", "ngs"],
 		time: 1,
 		ai: false,
 		big: false,
@@ -320,7 +321,7 @@ exports.RULE = {
 	'KMQ': { // 수학 대결
 		lang: "ko",
 		rule: "Mathquiz",
-		opts: ["spc", "ngs"],
+		opts: ["sur", "spc", "ngs"],
 		time: 1,
 		ai: true,
 		big: false,

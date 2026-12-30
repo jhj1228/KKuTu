@@ -173,7 +173,7 @@ exports.submit = function (client, text) {
 		}, true);
 	} else {
 		client.game.miss++;
-		score = -Math.min(client.game.score, my.getScore(my.game.clist[client.game.index] || ""));
+		score = my.opts.survival ? -Math.min(client.game.score, my.getScore(my.game.clist[client.game.index] || "")) : 0;
 		client.game.score += score;
 
 		client.publish('turnEnd', {

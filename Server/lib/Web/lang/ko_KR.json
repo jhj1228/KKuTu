@@ -64,7 +64,7 @@
 		"GROUP_Mfront": "모레미 전경",
 		"GROUP_Mskin": "모레미 스킨",
 		"GROUP_Mdeco": "모레미 장식",
-		"GROUP_SET": "세트 상품"
+		"GROUP_SET": "패키지"
 	},
 	"error": {
 		"title": "레전드끄투 - 오류!",
@@ -372,6 +372,8 @@
 		"explNoguest": "손님을 방에 입장할 수 없게 합니다.",
 		"optApmal": "앞말잇기",
 		"explApmal": "기존 끝말잇기 방식에서 앞말잇기 방식으로 변경됩니다.",
+		"optSurvival": "서바이벌",
+		"explSurvival": "올바른 답을 입력하지 못하면 점수를 잃습니다.",
 		"hidden": "(미공개)",
 		"pickInjeong": "주제 선택",
 		"explInjPick": "게임에서 사용할 주제를 선택하세요.",
@@ -659,7 +661,7 @@
 		"category_hs": "손발",
 		"category_deco": "장식",
 		"category_back": "배경",
-		"category_set": "세트",
+		"category_set": "패키지",
 		"equipped": "<font style='color: #FFB861;'> (착용 중)</font>",
 		"sureEquip": "다음 항목을 착용합니다",
 		"sureUnequip": "다음 항목을 착용 해제합니다",

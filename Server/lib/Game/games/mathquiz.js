@@ -124,7 +124,7 @@ exports.submit = function (client, text) {
 			score: score
 		}, true);
 	} else {
-		score = -Math.min(client.game.score, score);
+		score = my.opts.survival ? -Math.min(client.game.score, score) : 0;
 		client.game.score += score;
 		client.publish('turnEnd', {
 			target: client.id,
