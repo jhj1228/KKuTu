@@ -482,6 +482,18 @@ exports.run = function (Server, page) {
 			MainDB.kkutu_shop.findOne(['_id', gid]).on(function ($item) {
 				if (!$item) return res.json({ error: 400 });
 				if ($item.cost < 0) return res.json({ error: 400 });
+				if ($item.group != "SET") return purchase($item, [$item]);
+
+				var items = ($item.options || {}).items;
+
+				if (!Array.isArray(items) || !items.length) return res.json({ error: 400 });
+				MainDB.kkutu_shop.find(['_id', { $in: items }]).on(function ($parts) {
+					$parts = ($parts || []).filter(function (p) { return p.group != "SET"; });
+					if ($parts.length != items.length) return res.json({ error: 400 });
+					purchase($item, $parts);
+				});
+			});
+			function purchase($item, $goods) {
 				MainDB.users.findOne(['_id', uid]).limit(['money', true], ['box', true]).on(function ($user) {
 					if (!$user) return res.json({ error: 400 });
 					if (!$user.box) $user.box = {};
@@ -489,7 +501,7 @@ exports.run = function (Server, page) {
 
 					if (postM < 0) return res.send({ result: 400 });
 
-					obtain($user, gid, 1, $item.term);
+					$goods.forEach(function (g) { obtain($user, g._id, 1, g.term); });
 					MainDB.users.update(['_id', uid]).set(
 						['money', postM],
 						['box', $user.box]
@@ -500,7 +512,7 @@ exports.run = function (Server, page) {
 					// HIT를 올리는 데에 동시성 문제가 발생한다. 조심하자.
 					MainDB.kkutu_shop.update(['_id', gid]).set(['hit', $item.hit + 1]).on();
 				});
-			});
+			}
 		} else res.json({ error: 423 });
 	});
 	Server.get("/enhance", function (req, res) {

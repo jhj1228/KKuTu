@@ -63,7 +63,8 @@
 		"GROUP_Mback": "모레미 배경",
 		"GROUP_Mfront": "모레미 전경",
 		"GROUP_Mskin": "모레미 스킨",
-		"GROUP_Mdeco": "모레미 장식"
+		"GROUP_Mdeco": "모레미 장식",
+		"GROUP_SET": "세트 상품"
 	},
 	"error": {
 		"title": "레전드끄투 - 오류!",
@@ -658,6 +659,7 @@
 		"category_hs": "손발",
 		"category_deco": "장식",
 		"category_back": "배경",
+		"category_set": "세트",
 		"equipped": "<font style='color: #FFB861;'> (착용 중)</font>",
 		"sureEquip": "다음 항목을 착용합니다",
 		"sureUnequip": "다음 항목을 착용 해제합니다",

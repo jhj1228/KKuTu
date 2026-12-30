@@ -77,7 +77,7 @@ exports.ENHANCE = {
 	AID_SAFE: "enhSafe",
 	AID_DEFAULT: { eRate: 0.1, eSafe: 0.5 }
 };
-exports.CATEGORIES = ["all", "spec", "skin", "badge", "head", "eye", "mouth", "clothes", "hs", "deco", "back"];
+exports.CATEGORIES = ["all", "spec", "skin", "badge", "head", "eye", "mouth", "clothes", "hs", "deco", "back", "set"];
 exports.AVAIL_EQUIP = [
 	"NIK", "BDG1", "BDG2", "BDG3", "BDG4",
 	"Mhead", "Meye", "Mmouth", "Mhand", "Mclothes", "Mshoes", "Mback", "Mfront", "Mskin", "Mdeco"
@@ -92,7 +92,8 @@ exports.GROUPS = {
 	'clothes': ["Mclothes"],
 	'hs': ["Mhand", "Mshoes"],
 	'deco': ["Mdeco"],
-	'back': ["Mback", "Mfront"]
+	'back': ["Mback", "Mfront"],
+	'set': ["SET"]
 };
 exports.REPORT_REASONS = {
 	'chat': "불건전한 채팅",

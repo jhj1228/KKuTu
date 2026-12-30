@@ -7099,7 +7099,7 @@ function loadShop() {
 		res.goods.sort(function (a, b) { return b.updatedAt - a.updatedAt; }).forEach(function (item, index, my) {
 			if (item.cost < 0) return;
 			var url = iImage(false, item);
-			var eq = shopPreviewEquip(item);
+			var eq = item.group == "SET" ? null : shopPreviewEquip(item);
 			var $img;
 
 			if (eq) {
@@ -7120,11 +7120,21 @@ function loadShop() {
 	$(".shop-type.selected").removeClass("selected");
 	$("#shop-type-all").addClass("selected");
 }
+function getSetItems(item) {
+	if (item.group != "SET") return [];
+	return ((item.options || {}).items || []).filter(function (id) { return $data.shop[id]; });
+}
 function shopPreviewEquip(item) {
 	var g = item.group;
 	var eq = {};
 
-	if (g == "Mhand") eq.Mlhand = item._id;
+	if (g == "SET") getSetItems(item).forEach(function (id) {
+		var sub = $data.shop[id];
+
+		if (sub.group == "Mhand") eq[eq.Mlhand ? "Mrhand" : "Mlhand"] = id;
+		else $.extend(eq, shopPreviewEquip(sub));
+	});
+	else if (g == "Mhand") eq.Mlhand = item._id;
 	else if (g.slice(0, 3) == "BDG") eq.BDG = item._id;
 	else if (g == "Mskin") eq.Mskin = item._id;
 	else if (g.charAt(0) == "M" && MOREMI_PART.indexOf(g.slice(1)) != -1) eq[g] = item._id;
@@ -7346,7 +7356,7 @@ function explainGoods(item, equipped, expire, plain) {
 	if (item.term) $R.append($("<div>").addClass("dress-item-term").html(Math.floor(item.term / 86400) + L['DATE'] + " " + L['ITEM_TERM']));
 	if (expire) $R.append($("<div>").addClass("dress-item-term").html((new Date(expire * 1000)).toLocaleString() + L['ITEM_TERMED']));
 	for (i in item.options) {
-		if (i == "gif") continue;
+		if (i == "gif" || i == "items") continue;
 		var k = i.charAt(0);
 
 		txt = getEnhancedOption(item._id, i, item.options[i], level);
@@ -7359,6 +7369,11 @@ function explainGoods(item, equipped, expire, plain) {
 			.append($("<label>").addClass("item-opts-body").html(txt))
 			.append($("<br>"));
 	}
+	getSetItems(item).forEach(function (id) {
+		$opts.append($("<label>").addClass("item-opts-head").html(L['GROUP_' + $data.shop[id].group]))
+			.append($("<label>").addClass("item-opts-body").html(txt = iName(id)))
+			.append($("<br>"));
+	});
 	if (txt) $R.append($opts);
 	return $R;
 }
@@ -7384,7 +7399,7 @@ function onGoods(e) {
 	var spt = L['surePurchase'];
 	var i, ceq = {};
 
-	if ($data.box) if ($data.box[id]) spt = L['alreadyGot'] + " " + spt;
+	if ($data.box) if ($data.box[id] || getSetItems($obj).some(function (v) { return $data.box[v]; })) spt = L['alreadyGot'] + " " + spt;
 	showDialog($stage.dialog.purchase, true);
 	$("#purchase-ping-before").html(commify(ping) + L['ping']);
 	$("#purchase-ping-cost").html(commify($obj.cost) + L['ping']);
@@ -7392,7 +7407,8 @@ function onGoods(e) {
 	$oj = $("#purchase-ping-after").html(commify(after) + L['ping']);
 	$("#purchase-item-desc").html((after < 0) ? L['notEnoughMoney'] : spt);
 	for (i in my.equip) ceq[i] = my.equip[i];
-	ceq[getEquipPart(ceq, id, $obj.group, Math.random() < 0.5)] = id;
+	if ($obj.group == "SET") $.extend(ceq, shopPreviewEquip($obj));
+	else ceq[getEquipPart(ceq, id, $obj.group, Math.random() < 0.5)] = id;
 
 	renderMoremi("#moremi-after", ceq);
 

@@ -746,6 +746,7 @@ block Middle
 		div.dialog-bar(style='padding: 5px; width: 440px;')
 			div(style='border-bottom: 1px solid #CCCCCC; height: 20px;')
 				- for(var i in locals.CATEGORIES)
+					- if(locals.CATEGORIES[i] == 'set') continue;
 					- var v = locals.GROUPS[locals.CATEGORIES[i]] || [];
 					div.category-filter.dress-type(id="dress-type-" + locals.CATEGORIES[i], value=v.join(','))= L('category_' + locals.CATEGORIES[i])
 			div#dress-goods.goods-box
