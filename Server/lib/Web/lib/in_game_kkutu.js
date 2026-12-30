@@ -3068,7 +3068,7 @@ $lib.Mathquiz.turnEnd = function (id, data) {
 			$data._listIndex++;
 			if (data.ok) {
 				$data.chain++;
-				pushHistory(data.value, "");
+				pushHistory(data.value, data.mean);
 			}
 			drawQuestion();
 			playSound(data.ok ? 'mission' : 'fail');

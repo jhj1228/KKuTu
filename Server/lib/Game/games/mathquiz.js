@@ -119,7 +119,8 @@ exports.submit = function (client, text) {
 		client.publish('turnEnd', {
 			target: client.id,
 			ok: true,
-			value: q.question.replace("?", q.answer),
+			value: q.answer,
+			mean: q.question.replace(" = ?", ""),
 			score: score
 		}, true);
 	} else {
