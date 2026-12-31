@@ -735,6 +735,7 @@ $(document).ready(function () {
 
 		filterShop(type == 'all' || $target.attr('value'), $("#shop-search").val());
 	});
+	$("[name=shop-sort]").on('change', sortShop);
 	$("#shop-search").on('input', function (e) {
 		var $selected = $(".shop-type.selected");
 		var type = $selected.attr('id').slice(10);

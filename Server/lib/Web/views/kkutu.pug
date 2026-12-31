@@ -892,6 +892,14 @@ block Middle
 			- for(var i in locals.CATEGORIES)
 				- var v = locals.GROUPS[locals.CATEGORIES[i]] || [];
 				div.category-filter.shop-type(id="shop-type-" + locals.CATEGORIES[i], value=v.join(','))= L('category_' + locals.CATEGORIES[i])
+			div.productSorter
+				div#shop-sort-button.ProductTitleBtn.ProductSort
+					i.fa.fa-sort-amount-desc
+				div.sortTooltip
+					each name, key in { new: '최신순', cheap: '가격 낮은 순', expensive: '가격 높은 순', name: '이름순' }
+						label(for='shop-sort-' + key)
+							input.checkTooltip(id='shop-sort-' + key, type='radio', name='shop-sort', value=key, checked=key == 'new')
+							|  #{name}
 			input#shop-search(type='search', placeholder='아이템 검색')
 		div#shop-shelf(style='width: 100%; height: 305px; overflow-y: scroll;')
 	+Product('Room')

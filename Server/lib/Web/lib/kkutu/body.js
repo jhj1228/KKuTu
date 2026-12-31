@@ -2894,6 +2894,8 @@ function kickVoteTick() {
 	if (--$data.kickTime > 0) $data._kickTimer = addTimeout(kickVoteTick, 1000);
 	else $stage.dialog.kickVoteY.trigger('click');
 }
+var SHOP_NEW_TERM = 14 * 24 * 60 * 60 * 1000;
+
 function loadShop() {
 	var $body = $("#shop-shelf");
 
@@ -2905,12 +2907,14 @@ function loadShop() {
 			$stage.menu.shop.trigger('click');
 			return fail(res.error);
 		}
-		res.goods.sort(function (a, b) { return b.updatedAt - a.updatedAt; }).forEach(function (item, index, my) {
+		res.goods.forEach(function (item, index, my) {
 			if (item.cost < 0) return;
 			var url = iImage(false, item);
 			var eq = item.group == "SET" ? null : shopPreviewEquip(item);
+			var $cost = $("<div>").addClass("goods-cost").html(commify(item.cost) + L['ping']);
 			var $img;
 
+			if (Date.now() - item.updatedAt < SHOP_NEW_TERM) $cost.prepend($("<label>").addClass("goods-new").html("NEW"));
 			if (eq) {
 				$img = $("<div>").addClass("moremi goods-image goods-moremi");
 				renderMoremi($img, eq);
@@ -2919,15 +2923,36 @@ function loadShop() {
 			}
 			$body.append($("<div>").attr('id', "goods_" + item._id).addClass("goods")
 				.append($img)
-				.append($("<div>").addClass("goods-title").html(iName(item._id)))
-				.append($("<div>").addClass("goods-cost").html(commify(item.cost) + L['ping']))
+				.append($("<div>").addClass("goods-title ellipse").html(iName(item._id)))
+				.append($cost)
 				.append(explainGoods(item, false, null, true))
 				.on('click', onGoods));
 		});
+		sortShop();
 		global.expl($body);
 	});
 	$(".shop-type.selected").removeClass("selected");
 	$("#shop-type-all").addClass("selected");
+}
+function sortShop() {
+	var by = $("[name=shop-sort]:checked").val();
+	var $body = $("#shop-shelf");
+
+	Object.keys($data.shop).map(function (id) {
+		return $data.shop[id];
+	}).filter(function (item) {
+		return item.cost >= 0;
+	}).sort(function (a, b) {
+		var d = 0;
+
+		if (by == "cheap") d = a.cost - b.cost;
+		else if (by == "expensive") d = b.cost - a.cost;
+		else if (by == "name") d = iName(a._id).localeCompare(iName(b._id), 'ko');
+		return d || b.updatedAt - a.updatedAt;
+	}).forEach(function (item) {
+		$body.append(document.getElementById("goods_" + item._id));
+	});
+	$body.scrollTop(0);
 }
 function getSetItems(item) {
 	if (item.group != "SET") return [];
